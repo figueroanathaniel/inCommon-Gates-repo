@@ -7,12 +7,7 @@ import { chartView, type ChartRow } from "./chart-record";
 // UTC seconds from the apparent geocentric tropical Sun in Aries' Swiss Ephemeris
 // at 1912898fe00950775018d4a68f09779b5633cdaf. Bisect swe_calc_ut_ex(jd, 0, 258)
 // at 285°, 315°, then every 30° through 255°. The Academy accepts civil minutes.
-const terms = [
-  ["Xiaohan", "01-05T20:49:22"], ["Lichun", "02-04T08:27:07"], ["Jingzhe", "03-05T02:22:46"],
-  ["Qingming", "04-04T07:02:17"], ["Lixia", "05-05T00:10:05"], ["Mangzhong", "06-05T04:09:53"],
-  ["Xiaoshu", "07-06T14:20:03"], ["Liqiu", "08-07T00:09:16"], ["Bailu", "09-07T03:11:21"],
-  ["Hanlu", "10-07T18:59:57"], ["Lidong", "11-06T22:20:04"], ["Daxue", "12-06T15:17:02"],
-];
+import terms from "./bazi-terms-2024.json";
 const ny = "America/New_York";
 describe("the twelve month openings", () => {
   terms.forEach(([name, utc], index) => it(name, () => {
