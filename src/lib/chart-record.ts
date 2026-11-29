@@ -1,7 +1,7 @@
 import type { BirthClock } from "./birth-clock";
 import { civilDay, dayResolver, GAP } from "./birth-clock";
 import { birthWindows, complete, consensus, type PillarWindow, type RecordedPillars } from "./birth-reading";
-import { luckOf } from "./cast";
+import { isZone, luckOf } from "./cast";
 
 export interface ChartRow extends RecordedPillars {
   id: number; label: string; createdAt: string;
@@ -14,10 +14,14 @@ export interface ChartRow extends RecordedPillars {
 export function chartView(row: ChartRow) {
   let windows: PillarWindow[] = [];
   let clock = row.clock ?? null;
-  let legacy: "noon" | "fold" | "gap" | null = null;
+  let legacy: "noon" | "fold" | "gap" | "zone" | null = null;
   let pillars = complete(row);
   let luck: ReturnType<typeof luckOf> = null;
-  if (!clock && row.birthZone && row.birthHour != null && row.birthMinute != null) {
+  const hasZone = !!row.birthZone && isZone(row.birthZone);
+  if (!hasZone && (clock?.kind === "range" || clock?.kind === "unknown" || (!clock && row.birthHour === 12 && row.birthMinute === 0))) {
+    return { ...row, clock: clock ?? { kind: "unknown" as const }, legacy: "zone" as const, windows, pillars: null, luck: null };
+  }
+  if (!clock && hasZone && row.birthHour != null && row.birthMinute != null) {
     const minute = row.birthHour * 60 + row.birthMinute;
     const options = dayResolver(row.birthZone, civilDay(row.birthYear, row.birthMonth, row.birthDay))(minute);
     if (minute === 720) {

@@ -21,7 +21,8 @@ export function BirthEvidence({ chart }: { chart: ChartView }) {
   const dm = dayStems.size === 1 ? STEMS[windows[0].pillars.dayStem] : null;
   const seasons = windows.map(w => [sign(w.pillars, "year"), sign(w.pillars, "month")].join(" / "));
   return <div className="mx-auto my-4 max-w-2xl space-y-3 text-[15px] leading-relaxed">
-    <p>{date} · {label} · {chart.birthZone || t("Beijing time", "北京時間")}</p>
+    <p>{date} · {label} · {chart.birthZone || t("Birthplace time zone unrecorded", "出生時區未記錄")}</p>
+    {legacy === "zone" && <p>{t("Cast again with the birthplace time zone to see which pillars this birth information supports.", "請輸入出生地時區重新排盤，以確定此資料所支持的各柱。")}</p>}
     {legacy === "noon" && <p>{t("The earlier Desk saved noon without recording whether it was confirmed. This reading covers the whole date. Cast again with a confirmed time to narrow it.", "舊書桌所存的正午未經確認，此讀盤涵蓋全日。若知確切時間，可重新排盤。")}</p>}
     {legacy === "fold" && <p>{t("The saved hour occurred twice. Both occurrences are included.", "所存時刻重複出現，此處包含兩次。")}</p>}
     {legacy === "gap" && <p>{t("The saved local time did not occur. Check the date and time and cast again.", "當地並無所存時刻，請核對日期時間後重新排盤。")}</p>}

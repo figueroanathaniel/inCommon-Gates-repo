@@ -75,6 +75,7 @@ describe("civil birth clocks", () => {
   it("qualifies legacy noon, fold and gap rows while preserving a confirmed noon", () => {
     const base: ChartRow = { id:1,label:"Fixture",createdAt:"",birthYear:2024,birthMonth:2,birthDay:4,
       birthHour:12,birthMinute:0,birthZone:ny,birthSex:"m", ...castPillars(2024,2,4,12,0,ny) };
+    expect(chartView({...base,birthZone:""})).toMatchObject({legacy:"zone",pillars:null,luck:null});
     expect(chartView(base)).toMatchObject({legacy:"noon",pillars:null,luck:null});
     expect(chartView({...base,clock:{kind:"exact",minute:720,offset:-18000}}).luck).not.toBeNull();
     expect(chartView({...base,birthMonth:11,birthDay:3,birthHour:1,birthMinute:30})).toMatchObject({legacy:"fold",luck:null});
