@@ -82,12 +82,10 @@ export default function Journey() {
   const picks: Pick[] = useMemo(() => {
     const out: Pick[] = [];
     for (const c of charts.data ?? []) {
+      if (!c.pillars) continue;
       out.push({
         key: `c${c.id}`, label: c.label,
-        pillars: {
-          yearStem: c.yearStem, yearBranch: c.yearBranch, monthStem: c.monthStem, monthBranch: c.monthBranch,
-          dayStem: c.dayStem, dayBranch: c.dayBranch, hourStem: c.hourStem, hourBranch: c.hourBranch,
-        },
+        pillars: c.pillars,
         luckStem: c.luck && c.luck.current !== null ? c.luck.decades[c.luck.current]?.stem ?? null : null,
       });
     }

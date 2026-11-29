@@ -28,6 +28,15 @@ Academy's own page:
   and month are cast from the instant on the Beijing clock (UTC+8); the day
   and hour from the birth's own wall clock in its zone. The luck pillars need
   the sex at birth and are left out without it.
+- The Desk accepts a confirmed local time, an inclusive range, or the whole
+  birth date. A range ending earlier than it starts crosses midnight. Repeated
+  exact times require an offset choice. Only pillars common to the possible
+  instants can support a single reading. New charts keep their clock precision
+  when shared. Earlier noon entries carry no confirmation and are shown across
+  the day until the reader casts again with a confirmed hour.
+- Apply `0032-bazi-birth-precision.sql` before publishing this bundle.
+  The casting tests check both sides of twelve independently timed 2024 solar
+  terms, daylight-saving changes, local midnight and the double-hour boundary.
 - The Destiny Chart (命盤), the house's own chart, is a constant
   (`src/lib/stone.ts`). Its birth is not in this repository.
 - A reader signed in to inCommon is signed in here too: same origin, same
@@ -37,7 +46,7 @@ Academy's own page:
   Supabase (`bazi_charts`, `bazi_progress`).
 - A guest keeps charts and marks on the device only, in localStorage
   (`incommon.bazi.*`). They do not move to an account later.
-- `migrations/` holds the two Supabase migrations for those tables. They move
+- `migrations/` holds the Supabase migrations for those tables. They move
   into inCommon's `server/migrations/` and are applied there.
 - The arrival from inCommon (Deep Field turning to parchment) reads the one
   time key `incommon.bazi.handoff` that inCommon leaves in sessionStorage

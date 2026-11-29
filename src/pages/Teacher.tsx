@@ -4,8 +4,10 @@ import { LESSONS, PHASES, STEMS, tenGodOf, type FourPillars } from "@contracts/b
 import { Shell, Seal, Rule, GhostButton } from "@/components/academy/chrome";
 import { MirrorReading } from "@/components/academy/mirror";
 import { PillarChart } from "@/components/academy/pillars";
-import { LuckRoad, type LuckView } from "@/components/academy/luck";
+import { LuckRoad } from "@/components/academy/luck";
 import { useAuth } from "@/hooks/useAuth";
+import { BirthEvidence } from "@/components/academy/birth-evidence";
+import type { ChartView } from "@/lib/chart-record";
 import { api } from "@/providers/data";
 import { TIE_NAMES, crossSigns, crossTies, type Tie } from "@/lib/meet";
 import { setTeacherRecord, useTeacherRecord } from "@/lib/teacher";
@@ -13,18 +15,7 @@ import { useTimes } from "@/lib/times";
 import { useErr, useT, useZh } from "@/lib/lang";
 import { SignWord } from "../components/academy/sign";
 
-interface Kept {
-  id: number;
-  label: string;
-  yearStem: number; yearBranch: number; monthStem: number; monthBranch: number;
-  dayStem: number; dayBranch: number; hourStem: number; hourBranch: number;
-  luck?: LuckView | null;
-}
-
-const pillarsOf = (c: Kept): FourPillars => ({
-  yearStem: c.yearStem, yearBranch: c.yearBranch, monthStem: c.monthStem, monthBranch: c.monthBranch,
-  dayStem: c.dayStem, dayBranch: c.dayBranch, hourStem: c.hourStem, hourBranch: c.hourBranch,
-});
+type Kept = ChartView;
 
 const sub = "rgba(var(--txr),.7)";
 const line = "rgba(var(--txr),.22)";
@@ -214,7 +205,7 @@ function Sitting({ who, student, teacher, zh, shareId, read, onGone }: {
 }) {
   const letGo = api.endShare.useMutation({ onSuccess: onGone });
   const hasRead = new Set(read ?? []);
-  const pillars = pillarsOf(student);
+  const pillars = student.pillars;
   const times = useTimes(student.luck ?? null);
   const record = useTeacherRecord(who, student.id);
   const taught = new Set(record.taught);
@@ -232,14 +223,16 @@ function Sitting({ who, student, teacher, zh, shareId, read, onGone }: {
 
   return (
     <>
-      <MirrorReading pillars={pillars} label={student.label} incoming={student.luck ? times.incoming : []} meetings />
-      {student.luck ? (
+      <BirthEvidence chart={student} />
+      {pillars && <MirrorReading pillars={pillars} label={student.label} incoming={student.luck ? times.incoming : []} meetings />}
+      {pillars && student.luck ? (
         <div className="mx-auto mt-14 max-w-3xl">
-          <LuckRoad luck={student.luck} dayStem={student.dayStem} dark pillars={pillars} times={times} />
+          <LuckRoad luck={student.luck} dayStem={pillars.dayStem} dark pillars={pillars} times={times} />
         </div>
       ) : null}
 
-      {teacher ? <Between teacher={teacher} student={student} zh={zh} /> : null}
+      {teacher && teacher.pillars && pillars ? <Between teacher={teacher.pillars} student={pillars} teacherName={teacher.label} studentName={student.label} zh={zh} />
+        : teacher && <p className="mx-auto mt-8 max-w-2xl">{t("Comparing two whole charts requires all four pillars to be settled in each chart.", "兩盤合參，須雙方四柱皆定。")}</p>}
 
       <section className="mx-auto mt-16 max-w-2xl">
         <div className="flex items-baseline gap-4">
@@ -331,15 +324,15 @@ const tieText = (t: Tie, zh: boolean) =>
   zh ? `${TIE_NAMES[t.kind].hanzi}${t.phase ? PHASES[t.phase].hanzi : ""}` : `${TIE_NAMES[t.kind].english}${t.phase ? `, ${PHASES[t.phase].english}` : ""}`;
 
 /** 師生合參: the teacher's four pillars beside the student's, and every meeting that takes a sign from each. */
-function Between({ teacher, student, zh }: { teacher: Kept; student: Kept; zh: boolean }) {
-  const tp = pillarsOf(teacher);
-  const sp = pillarsOf(student);
+function Between({ teacher: tp, student: sp, teacherName, studentName, zh }: {
+  teacher: FourPillars; student: FourPillars; teacherName: string; studentName: string; zh: boolean
+}) {
   const signs = crossSigns(tp, sp);
   const all = [...signs.teacher, ...signs.student];
   const ties = crossTies(tp, sp);
   const name = (key: string) => all.find((s) => s.key === key);
-  const tDay = STEMS[teacher.dayStem];
-  const sDay = STEMS[student.dayStem];
+  const tDay = STEMS[tp.dayStem];
+  const sDay = STEMS[sp.dayStem];
   // Read from both sides: what the student's Day Master is to the teacher's, and the other way.
   const gods = [
     { key: "t", from: zh ? "師" : "The teacher's", own: tDay, to: zh ? "生" : "the student's", other: sDay, god: tenGodOf(tDay, sDay) },
@@ -352,8 +345,8 @@ function Between({ teacher, student, zh }: { teacher: Kept; student: Kept; zh: b
         <h2 className={(zh ? "font-han" : "font-gloss") + " text-[22px] font-bold text-[var(--tx)]"}>{zh ? "師生合參" : "Where the two charts meet"}</h2>
       </div>
       <div className="mt-6 grid gap-8">
-        <PillarChart pillars={tp} dark interactive={false} caption={zh ? `師 ${teacher.label}` : `The teacher · ${teacher.label}`} />
-        <PillarChart pillars={sp} dark interactive={false} caption={zh ? `生 ${student.label}` : `The student · ${student.label}`} />
+        <PillarChart pillars={tp} dark interactive={false} caption={zh ? `師 ${teacherName}` : `The teacher · ${teacherName}`} />
+        <PillarChart pillars={sp} dark interactive={false} caption={zh ? `生 ${studentName}` : `The student · ${studentName}`} />
       </div>
       <div className="mt-8">
         <h3 className={(zh ? "font-han" : "font-gloss") + " text-[17px] font-bold text-[var(--tx)]"}>{zh ? "日主十神" : "Each Day Master to the other"}</h3>

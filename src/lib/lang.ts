@@ -70,6 +70,9 @@ const ERR_ZH: Record<string, string> = {
   "Taking up a code needs an inCommon account.": "受符須有 inCommon 帳戶。",
   "The house cannot open that code. It may be mistyped, already taken up, or more than seven days old.": "書院未能開此符。或有誤字，或已有人受之，或已逾七日。",
   "The table holds as many students' charts as it can. Let one go to take up another.": "此席所受學生之盤已滿。還其一，方可再受。",
+  "The clock skipped this time. Check the birth time or enter a range.": "當地時鐘跳過了這個時刻。請核對生時或輸入時段。",
+  "This time occurred twice. Choose its UTC offset.": "此時刻出現兩次。請選擇其時差。",
+  "Check the birth date and time range.": "請核對出生日期及時間範圍。",
   "No such scroll.": "無此卷。",
   "The house is still opening. Try again in a moment.": "書院尚在開門。請稍後再試。",
 };

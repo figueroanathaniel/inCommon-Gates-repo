@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Shell, Seal, Rule, JadeButton } from "@/components/academy/chrome";
 import { PillarChart } from "@/components/academy/pillars";
 import type { FourPillars } from "@contracts/bazi";
 import { useAuth } from "@/hooks/useAuth";
 import { api, type Offer } from "@/providers/data";
+import { civilDay, dayResolver, offsetText, GAP, type BirthClock } from "@/lib/birth-clock";
+import { BirthEvidence } from "@/components/academy/birth-evidence";
 import { showCode } from "@/lib/share";
 import { ZoneField } from "@/components/academy/zone-field";
 import { LuckRoad, type LuckView } from "@/components/academy/luck";
@@ -24,7 +26,10 @@ export default function Desk() {
 
   const [label, setLabel] = useState("");
   const [date, setDate] = useState("");
-  const [time, setTime] = useState("12:00");
+  const [mode, setMode] = useState<BirthClock["kind"]>("unknown");
+  const [time, setTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [choice, setChoice] = useState<{ key: string; offset: number } | null>(null);
   const [place, setPlace] = useState(() => zoneLabel(deviceZone()));
   const [placeTried, setPlaceTried] = useState(false);
   const [wants, setWants] = useState<number | null>(null);
@@ -39,14 +44,22 @@ export default function Desk() {
     "font-gloss block h-[48px] w-full min-w-0 appearance-none rounded-none border bg-transparent px-3 text-left text-[16px] leading-[48px] text-[var(--tx)] placeholder:text-[rgba(var(--txr),.66)] [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:min-h-[1.2em] [&::-webkit-datetime-edit]:p-0";
   const border = { borderColor: "rgba(var(--txr),.3)" } as const;
 
+  const [year, month, day] = date.split("-").map(Number);
+  const minutes = (v: string) => { const [h, m] = v.split(":").map(Number); return h * 60 + m; };
+  const minute = minutes(time);
+  const validDate = year >= 1900 && year <= 2100;
+  const offsets = useMemo(() => mode === "exact" && validDate && zone && Number.isFinite(minute)
+    ? dayResolver(zone, civilDay(year, month, day))(minute) : null, [mode, validDate, year, month, day, zone, minute]);
+  const key = [date, zone, time].join("/");
+  const offset = offsets?.length === 1 ? offsets[0] : choice?.key === key ? choice.offset : null;
+  const ready = validDate && (mode === "unknown" || (mode === "range" ? time && endTime : time && offset != null));
+
   const submit = () => {
-    if (!date || !time) return;
-    const [y, m, d] = date.split("-").map(Number);
-    const [h, min] = time.split(":").map(Number);
-    if (!y || !m || !d) return;
     setPlaceTried(true);
-    if (!zone) return;
-    cast.mutate({ label: label.trim() || t("A private chart", "私盤"), year: y, month: m, day: d, hour: h, minute: min, zone, sex: null });
+    if (!zone || !ready) return;
+    const clock: BirthClock = mode === "unknown" ? { kind: "unknown" } : mode === "range"
+      ? { kind: "range", start: minute, end: minutes(endTime) } : { kind: "exact", minute, offset: offset! };
+    cast.mutate({ label: label.trim() || t("A private chart", "私盤"), year, month, day, clock, zone, sex: null });
   };
 
   const mine = charts.data ?? [];
@@ -82,16 +95,32 @@ export default function Desk() {
             <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
               <label className="block">
                 <span className={lab}>{t("Day of birth", "生日")}</span>
-                <input type="date" className={field} style={border} value={date} onChange={(e) => setDate(e.target.value)} />
+                <input type="date" min="1900-01-01" max="2100-12-31" className={field} style={border} value={date} onChange={(e) => setDate(e.target.value)} />
               </label>
               <label className="block">
-                <span className={lab}>{t("Hour of birth", "生時")}</span>
-                <input type="time" className={field} style={border} value={time} onChange={(e) => setTime(e.target.value)} />
+                <span className={lab}>{t("Birth time", "生時")}</span>
+                <select aria-label={t("Birth time", "生時")} value={mode} onChange={e => setMode(e.target.value as BirthClock["kind"])} className={field} style={border}>
+                  <option value="unknown">{t("I don’t know my birth time", "生時不詳")}</option>
+                  <option value="range">{t("I know a time range", "約略時段")}</option>
+                  <option value="exact">{t("I know the exact time", "確切生時")}</option>
+                </select>
               </label>
             </div>
+            {mode !== "unknown" && <label><span className={lab}>{mode === "range" ? t("From", "起始時間") : t("Local birth time", "當地生時")}</span>
+              <input type="time" className={field} style={border} value={time} onChange={e => setTime(e.target.value)} /></label>}
+            {mode === "range" && <label><span className={lab}>{t("Through", "結束時間")}</span>
+              <input type="time" className={field} style={border} value={endTime} onChange={e => setEndTime(e.target.value)} />
+              {endTime && time && endTime < time && t("Ends on the following day.", "至次日為止。")}</label>}
+            {offsets?.length === 0 && <p role="alert">{err(GAP)}</p>}
+            {offsets && offsets.length > 1 && <fieldset>
+              <legend>{t("This time occurred twice. Which occurrence was it?", "此時刻出現兩次。請選擇哪一次。")}</legend>
+              {offsets.map((value, i) => <label key={value} className="mr-4 inline-flex min-h-[44px] items-center gap-2">
+                <input type="radio" name="birth-offset" checked={offset === value} onChange={() => setChoice({key, offset: value})} />
+                {i === 0 ? t("First", "第一次") : t("Second", "第二次")} ({offsetText(value)})</label>)}
+            </fieldset>}
             <ZoneField value={place} onChange={setPlace} invalid={placeTried && !zone} fieldClass={field} border={border} />
             <div className="mt-1 flex flex-wrap items-center gap-4">
-              <JadeButton onClick={submit} disabled={!date || cast.isPending}>{t("Cast the pillars", "排四柱")}</JadeButton>
+              <JadeButton onClick={submit} disabled={!ready || cast.isPending}>{t("Cast the pillars", "排四柱")}</JadeButton>
               {cast.error ? <p className="font-gloss text-[13.5px]" style={{ color: "var(--warn)" }} role="alert">{err(cast.error.message)}</p> : null}
             </div>
             <p className={f + " text-[12.5px] italic leading-relaxed"} style={{ color: "rgba(var(--txr),.66)" }}>
@@ -118,21 +147,11 @@ export default function Desk() {
                 <div key={c.id} className="min-w-0 border px-5 py-8 min-[820px]:px-8" style={{ borderColor: "rgba(var(--ac2r),.3)", background: "rgba(var(--sfr),.84)" }}>
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
                     <h3 className={f + " text-[20px] font-bold text-[var(--tx)]"}>{c.label}</h3>
-                    <span className={f + " text-[12.5px] text-[rgba(var(--txr),.66)]"}>
-                      {zh
-                        ? `生於${c.birthYear}年${c.birthMonth}月${c.birthDay}日 ${String(c.birthHour).padStart(2, "0")}:${String(c.birthMinute).padStart(2, "0")}，${c.birthZone ? zoneLabel(c.birthZone) : "北京時間"}`
-                        : `born ${c.birthYear}-${String(c.birthMonth).padStart(2, "0")}-${String(c.birthDay).padStart(2, "0")}, ${String(c.birthHour).padStart(2, "0")}:${String(c.birthMinute).padStart(2, "0")}${c.birthZone ? `, ${zoneLabel(c.birthZone)}` : ", Beijing time"}`}
-                    </span>
                   </div>
-                  <DeskChart
-                    pillars={{
-                      yearStem: c.yearStem, yearBranch: c.yearBranch, monthStem: c.monthStem, monthBranch: c.monthBranch,
-                      dayStem: c.dayStem, dayBranch: c.dayBranch, hourStem: c.hourStem, hourBranch: c.hourBranch,
-                    }}
-                    luck={c.luck ?? null}
-                  />
+                  <BirthEvidence chart={c} />
+                  {c.pillars && <DeskChart pillars={c.pillars} luck={c.luck} />}
                   <div className={c.luck ? "hidden" : "mt-8"}>
-                    {c.luck ? null : c.birthZone && wants !== c.id ? (
+                    {c.luck || c.legacy === "gap" || (c.windows.length > 0 && c.birthSex) ? null : c.birthZone && wants !== c.id ? (
                       <button
                         type="button"
                         onClick={() => setWants(c.id)}
@@ -145,7 +164,7 @@ export default function Desk() {
                       <div>
                         <h4 className={f + " text-[17px] font-bold text-[var(--tx)]"}>{t("Your Destiny Chart", "你的命盤")}</h4>
                         <p className={f + " mt-2 text-[14px] leading-relaxed text-[rgba(var(--txr),.65)]"}>
-                          {t("Its decades run forward or backward by the sex at birth. Say which, and they are laid out here.", "大運依出生之性別順行或逆行。說明是哪一種，便在此排出。")}
+                          {t("The sex at birth helps determine whether the luck decades run forward or backward.", "大運依出生之性別順行或逆行。說明是哪一種，便在此排出。")}
                         </p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           {(["m", "f"] as const).map((v) => (
@@ -249,7 +268,7 @@ function ShareWithTeacher({ chartId, label, offers }: { chartId: number; label: 
         <div id={panel} className="mt-5 grid gap-5">
           <p className={f + " max-w-xl text-[14px] leading-relaxed"} style={{ color: quiet }}>
             {t(
-              "The Desk makes a code for you to hand to your teacher. A teacher who enters it at their table can read this chart. They see its name, the day, hour and place of birth as kept here, the sex if you gave it, and the eight characters. They cannot change it, and they see nothing else of yours. You can end the share here at any time.",
+              "The Desk makes a code for you to hand to your teacher. A teacher who enters it at their table can read this chart. They see its name, the day, hour and place of birth as kept here, the sex if you gave it, and the pillars supported by that birth information. They cannot change it, and they see nothing else of yours. You can end the share here at any time.",
               "書桌為你立一符，由你親手交予老師。老師在其席上輸入此符，便可讀此盤：盤名，此處所存之生日、時辰與出生地，你若填過的性別，以及八字。老師不能更改此盤，也看不到你其餘之物。你隨時可在此收回。",
             )}
           </p>
