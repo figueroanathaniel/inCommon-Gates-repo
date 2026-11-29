@@ -8,7 +8,7 @@ export function BirthEvidence({ chart }: { chart: ChartView }) {
   const { clock, windows, legacy } = chart;
   const time = (m: number) => clockText(m) + (m >= 1440 ? t(" next day", " 次日") : "");
   const date = [chart.birthYear, String(chart.birthMonth).padStart(2,"0"), String(chart.birthDay).padStart(2,"0")].join("-");
-  const label = clock?.kind === "range" ? time(clock.start) + " – " + time(clock.end + (clock.end < clock.start ? 1440 : 0))
+  const label = clock?.kind === "range" ? time(clock.start) + t(" to ", " 至 ") + time(clock.end + (clock.end < clock.start ? 1440 : 0))
     : clock?.kind === "unknown" ? t("Birth time unknown", "生時不詳")
     : clock?.kind === "exact" ? time(clock.minute) + " (" + offsetText(clock.offset) + ")"
     : chart.birthHour != null && chart.birthMinute != null ? clockText(chart.birthHour * 60 + chart.birthMinute) : "";
