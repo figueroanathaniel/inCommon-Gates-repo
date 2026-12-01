@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Shell, Seal, Rule, GhostButton } from "@/components/academy/chrome";
+import { Shell, Seal, GhostButton } from "@/components/academy/chrome";
 import { api } from "@/providers/data";
 import { BrandDoor } from "@/components/academy/brand";
 import { useT, useZh } from "@/lib/lang";
@@ -90,7 +90,6 @@ export default function Gate() {
         </p>
       </section>
 
-      <Rule />
 
       {/* What the house keeps */}
       <section className="grid gap-14 py-20 min-[820px]:grid-cols-3 min-[820px]:gap-10">

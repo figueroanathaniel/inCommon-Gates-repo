@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Shell, Seal, Rule, JadeButton } from "@/components/academy/chrome";
+import { Shell, Seal, JadeButton } from "@/components/academy/chrome";
 import { PillarChart } from "@/components/academy/pillars";
 import type { FourPillars } from "@contracts/bazi";
 import { useAuth } from "@/hooks/useAuth";
@@ -79,7 +79,7 @@ export default function Desk() {
               <span className={lab}>{t("A name for the chart", "命盤之名")}</span>
               <input className={field} style={border} value={label} onChange={(e) => setLabel(e.target.value)} maxLength={120} placeholder={t("My own chart", "我的命盤")} />
             </label>
-            <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 min-[820px]:grid-cols-2">
               <label className="block">
                 <span className={lab}>{t("Day of birth", "生日")}</span>
                 <input type="date" className={field} style={border} value={date} onChange={(e) => setDate(e.target.value)} />
@@ -105,7 +105,6 @@ export default function Desk() {
 
         {/* What the Desk keeps */}
         <div className="mt-16">
-          <Rule className="mb-10" />
           {charts.isLoading ? (
             <p className={f + " text-[15px] italic text-[rgba(var(--txr),.66)]"}>{t("The desk is being tidied.", "書桌整理中。")}</p>
           ) : mine.length === 0 ? (
@@ -172,6 +171,7 @@ export default function Desk() {
                     <ShareWithTeacher chartId={c.id} label={c.label} offers={(shares.data?.offers ?? []).filter((o) => o.chartId === c.id)} />
                   ) : null}
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+                    <Link to={`/almanac?chart=${c.id}`} className="inline-flex min-h-[44px] min-w-[44px] items-center border px-4">Open Almanac</Link>
                     <Link
                       to={`/teacher?student=${c.id}`}
                       className="font-gloss inline-flex min-h-[44px] items-center border px-4 text-[14px] text-[var(--tx)] transition-colors duration-200 hover:bg-[rgba(var(--ac2r),.16)]"
@@ -183,7 +183,7 @@ export default function Desk() {
                       type="button"
                       onClick={() => remove.mutate({ id: c.id })}
                       className="font-gloss min-h-[44px] px-4 text-[12.5px] uppercase tracking-[0.16em] transition-opacity duration-200 hover:opacity-75"
-                      style={{ color: "var(--warn)" }}
+                      style={{ borderBottom: "2px solid var(--safety)" }}
                       aria-label={zh ? `自書桌焚去命盤 ${c.label}` : `Burn the chart ${c.label} from the Desk`}
                     >
                       {t("Burn this chart", "焚此盤")}

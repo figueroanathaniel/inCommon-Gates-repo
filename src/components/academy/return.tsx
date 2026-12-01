@@ -92,13 +92,15 @@ export function ReturnLink({ dim }: { dim: string }) {
   return (
     <a
       href={INCOMMON_HREF}
+      aria-label={zh ? "返回 inCommon" : "Back to inCommon"}
+      title={zh ? "返回 inCommon" : "Back to inCommon"}
       onClick={play}
-      className="font-gloss flex min-h-[44px] items-center gap-2 pr-2 text-[13px] tracking-[0.12em] hover:text-gilt"
+      className="font-gloss flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-1 text-[13px] tracking-[0.12em] hover:text-gilt"
       style={{ color: dim }}
     >
       <span aria-hidden className="text-[15px] leading-none">‹</span>
       <Rings />
-      <span>{zh ? "返回 inCommon" : "Back to inCommon"}</span>
+      <span className="hidden min-[820px]:inline">inCommon</span>
     </a>
   );
 }

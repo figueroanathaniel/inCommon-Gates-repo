@@ -1,4 +1,4 @@
-import { BRANCHES, PHASES, STEMS, type FourPillars, type Phase } from "@contracts/bazi";
+import { BRANCHES, PHASES, STEMS, type FourPillars, type Phase } from "../../contracts/bazi";
 
 /*
   合沖刑害: how two signs meet. Arithmetic only, no reading.

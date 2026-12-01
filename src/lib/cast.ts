@@ -1,3 +1,4 @@
+import { beijingLunar, solarClock, termHorizon, type BirthRecord } from "../../contracts/bazi-classical";
 import { Solar } from "lunar-javascript";
 
 /*
@@ -25,7 +26,7 @@ function zoneOffsetMin(zone: string, utcMs: number): number {
 }
 
 /** The UTC instant of a wall clock time in `zone`. Asked twice, since the offset depends on the instant. */
-function wallToUtc(zone: string, y: number, mo: number, d: number, h: number, mi: number): number {
+export function wallToUtc(zone: string, y: number, mo: number, d: number, h: number, mi: number): number {
   const wall = Date.UTC(y, mo - 1, d, h, mi);
   let t = wall - zoneOffsetMin(zone, wall) * 60000;
   t = wall - zoneOffsetMin(zone, t) * 60000;
@@ -86,6 +87,8 @@ export interface LuckDecade {
   ageMonths: number;
   /** The local calendar day it opens, YYYY-MM-DD. */
   from: string;
+  /** Reading label based on age rounded to whole years. Use from for transit boundaries. */
+  roundedAgeYearRange: { startYear: number; endYearExclusive: number };
 }
 
 export interface LuckPillars {
@@ -113,9 +116,13 @@ export function castLuck(
   zone: string, sex: BirthSex, count = 8,
 ): LuckPillars {
   const utc = wallToUtc(zone, year, month, day, hour, minute);
-  const cn = new Date(utc + 8 * 3600000);
-  const ec = Solar.fromYmdHms(cn.getUTCFullYear(), cn.getUTCMonth() + 1, cn.getUTCDate(), cn.getUTCHours(), cn.getUTCMinutes(), 0)
-    .getLunar().getEightChar();
+  return luckAt(utc, year, month, day, hour, minute, sex, count);
+}
+
+function luckAt(
+  utc: number, year: number, month: number, day: number, hour: number, minute: number, sex: BirthSex, count: number,
+): LuckPillars {
+  const ec = beijingLunar(utc).getEightChar();
   const yun = ec.getYun(sex === "m" ? 1 : 0, 2);
   const start = { years: yun.getStartYear(), months: yun.getStartMonth(), days: yun.getStartDay(), hours: yun.getStartHour() };
   const decades: LuckDecade[] = yun.getDaYun(count + 1).slice(1).map((d, i) => {
@@ -128,7 +135,12 @@ export function castLuck(
     /* Counted on the birth's own calendar: the age is added to the local birth day. */
     const opens = new Date(Date.UTC(year + start.years + 10 * i, month - 1 + start.months, day + start.days, hour + start.hours, minute));
     const from = `${opens.getUTCFullYear()}-${String(opens.getUTCMonth() + 1).padStart(2, "0")}-${String(opens.getUTCDate()).padStart(2, "0")}`;
-    return { stem, branch, ageYears: start.years + 10 * i, ageMonths: start.months, from };
+    const ageYears = start.years + 10 * i;
+    const labelYear = year + ageYears + Math.round(start.months / 12);
+    return {
+      stem, branch, ageYears, ageMonths: start.months, from,
+      roundedAgeYearRange: { startYear: labelYear, endYearExclusive: labelYear + 10 },
+    };
   });
   return { forward: yun.isForward(), start, decades };
 }
@@ -149,3 +161,155 @@ export function luckOf(r: {
   return { ...luck, current };
 }
 
+export function civilBounds(date: string, tz: string) {
+  const day = Date.parse(date + "T00:00:00Z");
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !Number.isFinite(day) ||
+    new Date(day).toISOString().slice(0, 10) !== date
+  )
+    throw new RangeError("Check the birth date.");
+  // Include both sides of a fold, including transitions that skip local midnight.
+  const offsets = [
+    ...new Set(
+      [-36, -12, 0, 12, 36].map(h => zoneOffsetMin(tz, day + h * 3600000))
+    ),
+  ];
+  const instants = (minute: number) =>
+    offsets
+      .map(offset => day + (minute - offset) * 60000)
+      .filter(
+        utc => zoneOffsetMin(tz, utc) === (day + minute * 60000 - utc) / 60000
+      )
+      .sort((a, b) => a - b);
+  return { day, instants };
+}
+
+export function deriveBirth(record: BirthRecord) {
+  const { day, instants } = civilBounds(record.date, record.tz);
+  const local = (wall: number) => {
+    const d = new Date(wall);
+    return Solar.fromYmdHms(
+      d.getUTCFullYear(),
+      d.getUTCMonth() + 1,
+      d.getUTCDate(),
+      d.getUTCHours(),
+      d.getUTCMinutes(),
+      0
+    )
+      .getLunar()
+      .getEightChar();
+  };
+  if (record.untimed) {
+    let first: number | undefined, last: number | undefined;
+    for (let i = 0; i < 1440 && first === undefined; i++)
+      first = instants(i)[0];
+    for (let i = 1439; i >= 0 && last === undefined; i--)
+      last = instants(i).at(-1);
+    if (first === undefined || last === undefined)
+      throw new RangeError("This civil date was skipped.");
+    const candidates = [first, last + 59999].map(utc => {
+      const ec = beijingLunar(utc).getEightChar();
+      return {
+        year: ec.getYear(),
+        month: ec.getMonth(),
+        day: local(day).getDay(),
+        hour: null,
+      };
+    });
+    const same =
+      candidates[0].year === candidates[1].year &&
+      candidates[0].month === candidates[1].month;
+    return {
+      precisionScope: "three_pillar" as const,
+      birthUtcIso: null,
+      clock: null,
+      alternatives: same ? [] : candidates,
+      pillars: same ? candidates[0] : null,
+      splitDay: null,
+      luck: null,
+      boundaryDistanceMinutes: null,
+    };
+  }
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(record.time))
+    throw new RangeError("Check the birth time.");
+  const [h, m] = record.time.split(":").map(Number);
+  const options = instants(h * 60 + m);
+  const utc =
+    record.utcOffsetMinutes === undefined
+      ? options.length === 1
+        ? options[0]
+        : undefined
+      : options.find(
+          t => zoneOffsetMin(record.tz, t) === record.utcOffsetMinutes
+        );
+  if (utc === undefined)
+    throw new RangeError("Check the local clock time and its UTC offset.");
+  const clock =
+    record.lon == null
+      ? null
+      : solarClock(utc, zoneOffsetMin(record.tz, utc), record.lon);
+  if (record.solarTime !== "civil" && !clock)
+    throw new RangeError("Solar time requires a longitude.");
+  const wall =
+    record.solarTime === "civil"
+      ? day + (h * 60 + m) * 60000
+      : record.solarTime === "mean"
+        ? clock!.meanClockMs
+        : clock!.apparentClockMs;
+  const civil = local(wall);
+  const late = new Date(wall).getUTCHours() === 23;
+  const civilPair = civil.getDay();
+  civil.setSect(1);
+  const wholePair = civil.getDay();
+  const season = beijingLunar(utc).getEightChar();
+  const splitDay =
+    record.ziConvention === "split" && late
+      ? {
+          stem: wholePair[0],
+          branch: civilPair[1],
+          civilPair,
+          advancedPair: wholePair,
+          year: season.getYear(),
+          month: season.getMonth(),
+          hour: civil.getTime(),
+        }
+      : null;
+  const horizon = termHorizon(utc);
+  const distance =
+    Math.min(
+      utc - Date.parse(horizon.previousIngress.utcIso),
+      Date.parse(horizon.nextIngress.utcIso) - utc
+    ) / 60000;
+  const d = new Date(day);
+  const luck = record.sex
+    ? luckAt(
+        utc,
+        d.getUTCFullYear(),
+        d.getUTCMonth() + 1,
+        d.getUTCDate(),
+        h,
+        m,
+        record.sex,
+        8
+      )
+    : null;
+  return {
+    precisionScope: "four_pillar" as const,
+    birthUtcIso: new Date(utc).toISOString(),
+    clock,
+    alternatives: [],
+    // A mixed late Zi stem and branch cannot be passed to sexagenary lookups.
+    pillars: splitDay
+      ? null
+      : {
+          year: season.getYear(),
+          month: season.getMonth(),
+          day: wholePair,
+          hour: civil.getTime(),
+        },
+    splitDay,
+    luck,
+    boundaryDistanceMinutes: distance,
+  };
+}

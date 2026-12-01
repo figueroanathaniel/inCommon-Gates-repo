@@ -1,0 +1,234 @@
+.almanac {
+  --rule: rgba(var(--ac2r), 0.4);
+  --muted: rgba(var(--txr), 0.76);
+  width: 100%;
+  min-width: 0;
+  padding-block: clamp(1.75rem, 5vw, 4rem);
+  overflow-wrap: anywhere;
+  font-family: var(--fb);
+}
+.almanac *,
+.almanac *::before,
+.almanac *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.almanac > * {
+  max-width: 100%;
+}
+.alm-head,
+.alm-actions,
+.alm-chart {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+.alm-head {
+  justify-content: space-between;
+  border-bottom: 2px solid var(--tx);
+  padding-bottom: 1.25rem;
+}
+.almanac h1 {
+  font-size: clamp(2.3rem, 5vw, 4.4rem);
+  line-height: 1.08;
+}
+.almanac h1 span {
+  font-family: var(--fd);
+  font-size: 0.76em;
+  color: var(--gilt);
+}
+.almanac h2 {
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  line-height: 1.2;
+  margin-bottom: 0.9rem;
+}
+.almanac h2 span {
+  font-size: 0.64em;
+  color: var(--gilt);
+}
+.almanac h3 {
+  font-weight: 600;
+  margin-block: 0.45rem;
+}
+.almanac small,
+.almanac time,
+.almanac label {
+  display: block;
+}
+.almanac label {
+  font-size: 0.95rem;
+}
+.almanac button,
+.almanac summary,
+.almanac input,
+.almanac select {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+}
+.almanac button,
+.almanac select,
+.almanac input:not([type="checkbox"]) {
+  border: 1px solid var(--rule);
+  padding: 0.45rem 0.75rem;
+}
+.almanac button[aria-pressed="true"] {
+  border: 2px solid currentColor;
+  font-weight: 600;
+}
+.almanac summary {
+  cursor: pointer;
+  align-content: center;
+  padding: 0.4rem 0;
+  font-weight: 600;
+}
+.almanac select,
+.almanac input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  background: var(--sf);
+  color: var(--tx);
+  font-size: 1rem;
+}
+.almanac .alm-jade {
+  background: var(--jade);
+  color: #141418;
+  padding-inline: 1.4rem;
+}
+.alm-chart {
+  padding: 1.1rem 0 1.5rem;
+  align-items: start;
+}
+.alm-chart > label {
+  width: min(100%, 22rem);
+}
+.alm-chart details {
+  flex: 1 1 18rem;
+}
+.alm-chart label select,
+.alm-form label input,
+.alm-form label select {
+  margin-top: 0.3rem;
+}
+.alm-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.8rem;
+  align-items: end;
+  margin-block: 0.8rem;
+}
+.alm-form label.alm-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.alm-form label.alm-check input {
+  margin: 0;
+}
+.almanac [role="alert"] {
+  border-inline-start: 3px solid var(--safety);
+  padding-inline-start: 0.65rem;
+}
+.alm-panel,
+.alm-ledger {
+  border-top: 1px solid var(--rule);
+  margin-top: 1.5rem;
+  padding-block: 1.1rem 0.4rem;
+}
+.alm-gears {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  gap: 1px;
+  border: 1px solid var(--rule);
+  background: var(--rule);
+}
+.alm-gears > div {
+  background: rgb(var(--sfr));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.65rem 0.45rem 1rem;
+  text-align: center;
+}
+.alm-gears h3 span {
+  display: block;
+  font-weight: 400;
+}
+.alm-pair {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--fd);
+  line-height: 1.25;
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+  margin: 0.4rem auto;
+}
+.alm-gears small,
+.alm-muted,
+.alm-horizon small,
+.alm-head p {
+  color: var(--muted);
+}
+.alm-horizon {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.7rem;
+}
+.alm-horizon p {
+  font-size: 1.4rem;
+}
+.alm-terms {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin: 1rem 0;
+  gap: 2px;
+}
+.alm-terms li {
+  padding: 0.4rem 0;
+  border-block: 1px solid var(--rule);
+  text-align: center;
+  font-family: var(--fd);
+  font-size: clamp(0.75rem, 2.8vw, 1.05rem);
+}
+.alm-terms li[aria-current="step"] {
+  color: var(--bg);
+  background: var(--tx);
+}
+.alm-phases,
+.alm-watches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  gap: 0.4rem;
+}
+.alm-phases li {
+  border-inline-start: 1px solid var(--rule);
+  padding-left: 0.65rem;
+}
+.alm-phases strong,
+.alm-events span,
+.alm-record span {
+  display: block;
+}
+.alm-reading,
+.alm-question {
+  max-width: 68ch;
+  margin: 0.8rem 0;
+  font-size: 1.12rem;
+}
+.alm-question {
+  font-style: italic;
+}
+.alm-events li,
+.alm-record {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.alm-watches strong {
+  font-family: var(--fd);
+}
+.alm-ledger p,
+.alm-ledger .alm-record,
+.alm-probe-result {
+  margin-block: 0.7rem;
+}

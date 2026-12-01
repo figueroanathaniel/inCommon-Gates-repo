@@ -1,7 +1,6 @@
 import { ReturnLink } from "./return";
 import { Link, NavLink } from "react-router";
-import type { ReactNode } from "react";
-import { useAuth } from "@/hooks/useAuth";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { setLang, useLangAttr, useZh, ZH_OPEN, ZH_SOON } from "@/lib/lang";
 
 /** 印 The seal of the house, set as a rubbing: ink on paper, never cinnabar. */
@@ -30,20 +29,6 @@ export function Seal({ char, size = 44, dark = false }: { char: string; size?: n
         />
       )}
     </span>
-  );
-}
-
-/** A thin rule with a small square at its heart, in the manner of a thread binding. */
-export function Rule({ dark = false, className = "" }: { dark?: boolean; className?: string }) {
-  return (
-    <div className={`flex items-center gap-3 ${className}`} aria-hidden>
-      <div className={`h-px flex-1 ${dark ? "rule-fade-dark" : "rule-fade"}`} />
-      <span
-        className="inline-block rotate-45"
-        style={{ width: 6, height: 6, border: `1px solid ${dark ? "rgba(var(--txr),.55)" : "rgba(var(--ac2r),.7)"}` }}
-      />
-      <div className={`h-px flex-1 ${dark ? "rule-fade-dark" : "rule-fade"}`} />
-    </div>
   );
 }
 
@@ -115,12 +100,82 @@ export function GhostButton({
 const NAV = [
   { to: "/", hanzi: "門", english: "Gate", end: true },
   { to: "/hall", hanzi: "廳", english: "Hall", end: false },
-  { to: "/glossary", hanzi: "典", english: "Glossary", end: false },
-  { to: "/stone", hanzi: "命盤", english: "Destiny Chart", end: false },
+  { to: "/almanac", hanzi: "曆", english: "Almanac", end: false },
+  { to: "/stone", hanzi: "鑑", english: "Stone", end: false },
   { to: "/desk", hanzi: "案", english: "Desk", end: false },
-  { to: "/journey", hanzi: "行", english: "Journey", end: false },
   { to: "/register", hanzi: "冊", english: "Register", end: false },
 ];
+
+function Lintel({ paper }: { paper: boolean }) {
+  const zh = useZh();
+  const [open, setOpen] = useState(false);
+  const bar = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const navId = useId();
+  const returnLabel = zh ? "八字書院，回門" : "The Eight Characters Academy, to the Gate";
+
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(e: PointerEvent) {
+      if (e.target instanceof Node && !bar.current?.contains(e.target)) setOpen(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    }
+    const wide = matchMedia("(min-width: 820px)");
+    const resize = () => { if (wide.matches) setOpen(false); };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    wide.addEventListener("change", resize);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+      wide.removeEventListener("change", resize);
+    };
+  }, [open]);
+
+  return (
+    <header ref={bar} data-lintel className="sticky top-0 z-40 border-b indent-0"
+      style={{ background: "rgba(var(--bgr),.97)", borderColor: "rgba(var(--ac2r),.3)" }}
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+      <div className="relative mx-auto flex h-[44px] max-w-6xl items-center gap-1 whitespace-nowrap px-3 min-[820px]:h-14 min-[820px]:gap-2 min-[820px]:px-10">
+        <ReturnLink dim="rgba(var(--txr),.75)" />
+        <Link to="/" aria-label={returnLabel} onClick={() => setOpen(false)}
+          className="flex min-h-[44px] min-w-[44px] items-center gap-2">
+          <span className="hidden min-[820px]:inline-flex"><Seal char="書" size={28} dark={paper} /></span>
+          <span className="truncate font-gloss text-[13px] font-semibold uppercase tracking-[0.08em]" title={returnLabel}>
+            {zh ? "八字書院" : "Eight Characters Academy"}
+          </span>
+        </Link>
+        <button type="button" ref={toggle} aria-controls={navId} aria-expanded={open}
+          onClick={() => setOpen(value => !value)}
+          className="ml-auto min-h-[44px] min-w-[44px] shrink-0 font-gloss text-sm min-[820px]:hidden">
+          {zh ? "各室" : "Rooms"} <span aria-hidden>{open ? "▴" : "▾"}</span>
+        </button>
+        <nav id={navId} aria-label={zh ? "書院各室" : "The rooms of the house"}
+          className={(open ? "grid" : "hidden") + " absolute inset-x-3 top-full grid-cols-2 border bg-[rgb(var(--bgr))] p-2 shadow-md min-[820px]:static min-[820px]:ml-auto min-[820px]:flex min-[820px]:shrink-0 min-[820px]:items-center min-[820px]:border-0 min-[820px]:bg-transparent min-[820px]:p-0 min-[820px]:shadow-none"}>
+          {NAV.map(n => (
+            <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)}
+              className={({isActive}) => "flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-gloss text-[13px] hover:text-gilt " +
+                (isActive ? "text-gilt underline underline-offset-4" : "")}>
+              {zh ? n.hanzi : n.english}
+            </NavLink>
+          ))}
+          <button type="button" data-lang-switch data-lang-soon={ZH_OPEN ? undefined : true}
+            lang={zh ? "en" : "zh-Hant"} aria-disabled={!ZH_OPEN}
+            aria-label={ZH_OPEN ? undefined : "Chinese, coming soon"}
+            onClick={ZH_OPEN ? () => { setLang(zh ? "en" : "zh"); setOpen(false); } : undefined}
+            className="min-h-[44px] min-w-[44px] px-2 text-sm">
+            {ZH_OPEN ? (zh ? "English" : "中文") : `中文 · ${ZH_SOON}`}
+          </button>
+        </nav>
+      </div>
+    </header>
+  );
+}
 
 /**
  * The shell of the house. One breakpoint, at 820px, as the law of the parent
@@ -128,98 +183,11 @@ const NAV = [
  * plaque hangs at the right edge as it would on a wooden hall.
  */
 export function Shell({ children, paper = false }: { children: ReactNode; paper?: boolean }) {
-  const { user, isSignedIn } = useAuth();
   const zh = useZh();
   useLangAttr();
   return (
-    <div className="min-h-[100dvh]" style={{ background: "transparent", color: "var(--tx)" }}>
-      {/* The lintel */}
-      <header
-        className="sticky top-0 z-40 border-b"
-        style={{
-          background: paper ? "rgba(var(--bgr),.94)" : "rgba(var(--bgr),.94)",
-          borderColor: paper ? "rgba(var(--txr),.18)" : "rgba(var(--ac2r),.22)",
-          backdropFilter: "blur(6px)",
-        }}
-      >
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 min-[820px]:px-10">
-          <ReturnLink dim="rgba(var(--txr),.75)" />
-          <Link to="/" className="flex min-h-[44px] items-center gap-3" aria-label={zh ? "八字書院，回門" : "The Eight Characters Academy, to the Gate"}>
-            <Seal char="書" size={34} dark={paper} />
-            <span className="flex flex-col leading-tight">
-              {zh ? (
-                <span className="font-han text-[17px] font-semibold tracking-[0.3em]">八字書院</span>
-              ) : (
-                <span className="font-gloss text-[13px] font-semibold uppercase tracking-[0.22em]">The Eight Characters Academy</span>
-              )}
-            </span>
-          </Link>
-          <nav className="ml-auto flex flex-wrap items-center" aria-label={zh ? "書院各室" : "The rooms of the house"}>
-            {NAV.map((n) => (
-              <NavLink
-                key={n.to}
-                to={n.to}
-                end={n.end}
-                className="group flex min-h-[44px] min-w-[44px] flex-col items-center justify-center px-2.5"
-                aria-label={zh ? n.hanzi : n.english}
-              >
-                {({ isActive }) => (
-                  <>
-                    <span
-                      className={(zh ? "font-han text-[16px]" : "font-gloss text-[12px] uppercase tracking-[0.14em]") + " leading-none transition-colors duration-200 group-hover:text-gilt"}
-                      style={{ color: isActive ? "var(--gilt)" : paper ? "rgba(var(--txr),.75)" : "rgba(var(--txr),.75)" }}
-                    >
-                      {zh ? n.hanzi : n.english}
-                    </span>
-                    <span
-                      className="mt-1 block h-px w-full transition-all duration-200"
-                      style={{ background: isActive ? "var(--gilt)" : "transparent" }}
-                      aria-hidden
-                    />
-                  </>
-                )}
-              </NavLink>
-            ))}
-            {ZH_OPEN ? (
-              <button
-                type="button"
-                data-lang-switch
-                lang={zh ? "en" : "zh-Hant"}
-                onClick={() => setLang(zh ? "en" : "zh")}
-                className={(zh ? "font-gloss tracking-[0.12em] uppercase" : "font-han tracking-[0.2em]") + " ml-2 flex min-h-[44px] min-w-[44px] items-center justify-center border px-3 text-[13px] transition-colors duration-200 hover:text-gilt"}
-                style={{ borderColor: "rgba(var(--txr),.3)", color: "rgba(var(--txr),.85)" }}
-              >
-                {zh ? "English" : "中文"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                data-lang-switch
-                data-lang-soon
-                aria-disabled="true"
-                aria-label="Chinese, coming soon"
-                className="font-han ml-2 flex min-h-[44px] min-w-[44px] cursor-default flex-col items-center justify-center gap-[3px] border px-3 leading-none"
-                style={{ borderColor: "rgba(var(--txr),.3)", color: "rgba(var(--txr),.85)" }}
-              >
-                <span lang="zh-Hant" className="text-[13px] tracking-[0.2em]">中文</span>
-                <span lang="zh-Hant" className="text-[11px] tracking-[0.08em]" style={{ color: "rgba(var(--txr),.7)" }}>{ZH_SOON}</span>
-              </button>
-            )}
-            {isSignedIn ? (
-              <>
-              <span className="mx-2 hidden h-5 w-px min-[820px]:block" style={{ background: "rgba(var(--txr),.2)" }} aria-hidden />
-              <Link
-                to="/register"
-                className="font-gloss flex min-h-[44px] items-center px-2 text-[13px] tracking-[0.12em] uppercase hover:text-gilt"
-                style={{ color: "rgba(var(--txr),.75)" }}
-              >
-                {user?.name ?? (zh ? "讀者" : "Reader")}
-              </Link>
-              </>
-            ) : null}
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-[100dvh] [overflow-wrap:anywhere]" style={{ background: "transparent", color: "var(--tx)" }}>
+      <Lintel paper={paper} />
 
       {/* 牌匾 The name plaque, hanging at the right edge above 820px */}
       <div
@@ -239,7 +207,10 @@ export function Shell({ children, paper = false }: { children: ReactNode; paper?
       <main className="mx-auto w-full max-w-6xl px-5 min-[820px]:px-10">{children}</main>
 
       <footer className="mx-auto mt-24 max-w-6xl px-5 pb-14 min-[820px]:px-10">
-        <Rule dark={paper} />
+        <div className="mb-3 flex flex-wrap gap-6 font-gloss">
+          <Link className="inline-flex min-h-[44px] min-w-[44px] items-center" to="/glossary">{zh ? "典" : "Glossary"}</Link>
+          <Link className="inline-flex min-h-[44px] min-w-[44px] items-center" to="/journey">{zh ? "行" : "Journey"}</Link>
+        </div>
         <div className="mt-8 flex flex-col gap-2 min-[820px]:flex-row min-[820px]:items-end min-[820px]:justify-between">
           <p className={(zh ? "font-han tracking-[0.35em]" : "font-gloss italic") + " text-[13px]"} style={{ color: "rgba(var(--txr),.66)" }}>
             {zh ? "一命二運三風水，四積陰德五讀書" : "First the life you are given, second its seasons, third the lie of the land, fourth quiet kindness, fifth study."}
