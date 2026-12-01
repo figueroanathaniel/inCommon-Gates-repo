@@ -1,6 +1,8 @@
 import { Link } from "react-router";
-import { Shell, Seal, GhostButton } from "@/components/academy/chrome";
+import { Shell, GhostButton } from "@/components/academy/chrome";
 import { api } from "@/providers/data";
+import bambooSmall from "@/assets/gate-bamboo-small.webp";
+import bamboo from "@/assets/gate-bamboo.webp";
 import { BrandDoor } from "@/components/academy/brand";
 import { useT, useZh } from "@/lib/lang";
 
@@ -10,84 +12,39 @@ export default function Gate() {
   const t = useT();
   const f = zh ? "font-han" : "font-gloss";
   return (
-    <Shell>
-      {/* The threshold */}
-      <section className="flex min-h-[88dvh] flex-col items-start justify-center py-16">
-        <div className="rise rise-1 flex items-center gap-4">
-          <Seal char="門" size={44} />
-        </div>
-
-        {zh ? (
-          <h1 className="rise rise-2 mt-10 flex min-w-0 items-start gap-4 min-[820px]:gap-10">
-            <span
-              className="relative inline-flex shrink-0 items-center justify-center"
-              style={{ fontSize: "clamp(44px, 11vw, 112px)", width: "clamp(110px, 30vw, 300px)", height: "clamp(110px, 30vw, 300px)" }}
-            >
-              <span className="mark-ring" aria-hidden />
-              <span
-                className="vertical-rl font-han font-black leading-none text-[var(--tx)]"
-                style={{ writingMode: "vertical-rl", letterSpacing: "0.12em" }}
-              >
-                八字
-              </span>
-            </span>
-            <span className="flex flex-col justify-between pt-2">
-              <span
-                className="vertical-rl font-han font-bold leading-none text-[var(--gilt)]"
-                style={{ writingMode: "vertical-rl", fontSize: "clamp(30px, 6.5vw, 56px)", letterSpacing: "0.2em" }}
-              >
-                書院
-              </span>
-            </span>
-            <span className="mt-2 hidden min-w-0 max-w-[300px] flex-col gap-4 min-[820px]:flex">
-              <span className="h-px w-24" style={{ background: "rgba(var(--ac2r),.6)" }} />
-              <span className="font-han text-[16px] leading-relaxed text-[rgba(var(--txr),.65)]">
-                四柱八字，一生以其本有之文法讀之。
-              </span>
-            </span>
+    <Shell plaque={false}>
+      <section className="gate-opening">
+        <img className="gate-bamboo" src={bamboo} srcSet={`${bambooSmall} 360w, ${bamboo} 720w`}
+          sizes="min(35vw, 400px)" alt="" width={720} height={1080} fetchPriority="high"
+          onLoad={event => { event.currentTarget.dataset.painted = ""; }} />
+        <div className="gate-title">
+          <span className="gate-name">{t("BaZi", "八字")}</span>
+          <h1 className={zh ? "font-han" : "font-gloss"}>
+            {zh ? "八字書院" : <>The Eight Characters <em>Academy</em></>}
           </h1>
-        ) : (
-          <h1 className="rise rise-2 mt-10 flex min-w-0 items-center gap-6 min-[820px]:gap-10">
-            <span
-              className="relative inline-flex shrink-0 items-center justify-center"
-              style={{ width: "clamp(110px, 30vw, 300px)", height: "clamp(110px, 30vw, 300px)" }}
-            >
-              <span className="mark-ring" aria-hidden />
-              <span className="font-gloss font-semibold leading-none text-[var(--tx)]" style={{ fontSize: "clamp(34px, 8.5vw, 84px)", letterSpacing: "0.04em" }}>
-                BaZi
-              </span>
-            </span>
-            <span className="flex min-w-0 max-w-[320px] flex-col gap-4">
-              <span className="font-gloss font-semibold leading-tight text-[var(--gilt)]" style={{ fontSize: "clamp(22px, 4.6vw, 40px)" }}>
-                The Eight Characters Academy
-              </span>
-              <span className="hidden h-px w-24 min-[820px]:block" style={{ background: "rgba(var(--ac2r),.6)" }} />
-              <span className="font-gloss hidden text-[15px] italic leading-relaxed text-[rgba(var(--txr),.65)] min-[820px]:block">
-                Four pillars, eight characters, and a life read in its own grammar.
-              </span>
-            </span>
-          </h1>
-        )}
-
-        <p className={"rise rise-3 " + f + " mt-12 max-w-xl text-[17px] leading-relaxed text-[rgba(var(--txr),.85)]"}>
-          {t(
-            "The art was always handed over slowly, with one reader, one listener and one chart between them. This house keeps that pace and opens its door wider. Whoever comes in gets the scrolls whole and in their order, as if each had been unrolled for them alone.",
-            "此術向來傳得緩慢：一位讀者，一位聽者，一張命盤居於其間。書院守此緩慢，而將門開得更寬。入門者得諸卷之全，依序而讀，如每卷專為其一人展開。",
-          )}
-        </p>
-
-        <div className="rise rise-4 mt-10 flex flex-col items-stretch gap-4 min-[560px]:flex-row min-[560px]:flex-wrap min-[560px]:items-center">
-          <BrandDoor to="/hall">{t("Enter the hall", "入廳")}</BrandDoor>
-          <GhostButton to="/stone">{t("Stand before the Destiny Chart", "往命盤之前")}</GhostButton>
+          <p className="gate-motto">{t("Four pillars, eight characters, and a life read in its own grammar.", "四柱八字，一生以其本有之文法讀之。")}</p>
         </div>
+        <div className="gate-invitation">
+          <p className={f + " max-w-xl text-[17px] leading-relaxed text-[rgba(var(--txr),.85)]"}>
+            {t(
+              "The art was always handed over slowly, with one reader, one listener and one chart between them. This house keeps that pace and opens its door wider. Whoever comes in gets the scrolls whole and in their order, as if each had been unrolled for them alone.",
+              "此術向來傳得緩慢：一位讀者，一位聽者，一張命盤居於其間。書院守此緩慢，而將門開得更寬。入門者得諸卷之全，依序而讀，如每卷專為其一人展開。",
+            )}
+          </p>
 
-        <p className={"rise rise-5 " + f + " mt-8 text-[13px] text-[rgba(var(--txr),.66)]"}>
-          {stone.data
-            ? zh
-              ? `本命已銘：${stone.data.labelZh}。堂中諸卷皆書於其上。`
-              : `Your Nature stands inscribed as ${stone.data.label}. Every scroll in the hall is written on it.`
-            : t("Your Nature stands veiled. Once it is inscribed, every scroll can be found written on it.", "本命尚蒙。一經銘定，諸卷皆可見書於其上。")}
-        </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3 min-[820px]:mt-8">
+            <BrandDoor to="/hall">{t("Enter the hall", "入廳")}</BrandDoor>
+            <GhostButton to="/stone">{t("Stand before the Destiny Chart", "往命盤之前")}</GhostButton>
+          </div>
+
+          <p className={f + " mt-5 text-[13px] text-[rgba(var(--txr),.66)]"}>
+            {stone.data
+              ? zh
+                ? `本命已銘：${stone.data.labelZh}。堂中諸卷皆書於其上。`
+                : `Your Nature stands inscribed as ${stone.data.label}. Every scroll in the hall is written on it.`
+              : t("Your Nature stands veiled. Once it is inscribed, every scroll can be found written on it.", "本命尚蒙。一經銘定，諸卷皆可見書於其上。")}
+          </p>
+        </div>
       </section>
 
 
