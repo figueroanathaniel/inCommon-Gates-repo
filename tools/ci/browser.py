@@ -1,6 +1,7 @@
 """Check the vendored routes, header geometry and anonymous RPC boundary."""
 import os
 from playwright.sync_api import sync_playwright, expect
+from site_update import check_site_update
 
 base = "http://127.0.0.1:4173/bazi/"
 routes = ("register", "", "hall", "desk", "stone", "?room=almanac")
@@ -43,6 +44,7 @@ with sync_playwright() as pw:
         response = page.request.get(base + "api/trpc/stamps", params={"input": '{"chartId":1}'})
         assert response.status == 401, response.status
         assert not errors, errors
+        check_site_update(browser, base)
     except Exception:
         page.screenshot(path="browser-failure.png")
         raise
