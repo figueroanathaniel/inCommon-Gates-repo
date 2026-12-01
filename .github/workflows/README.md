@@ -11,6 +11,7 @@ The Academy workflows started from all eight workflows on the host's default bra
 | `auto-build-bundle.yml` | Type-check and produce a 30-day artifact named for the tested revision. It contains the `bazi/` bundle, contracts, migrations, revision, and checksums. |
 | `placement-loading.yml` | Load the built rooms at 390px and 1440px, open the mobile menu, follow a deep link, and verify that signed-out stamp access returns 401 on the preview server. |
 | `incommon-rollout-readiness.yml` | Read the host at a resolved commit, check the published mount and assets, list pending migrations, and compare the upstream workflow references. Exercise the Current grid and ledger when available. |
+| `commons-review-edge.yml` | The host builds and tests its Commons worker. The Academy records the reviewed workflow revision in its upstream inventory. |
 | `cleanup-merged-branches.yml` | Produce a weekly inventory of merged topic branches and exclude branches with open pulls. A maintainer can review the list before deleting a branch. |
 
 **Tracking and correction.** The triage workflow updates one recovery issue for failed default-branch gates, missing or failing live host coverage, or conflicted pull requests. It links the failures, records the recent failure count, and closes the issue after recovery. A pending result keeps the issue open. GitHub Actions runs ordinary PR checks on the merge candidate. The metadata-only triage job reads automation code from `main` so it can report conflicts even when GitHub cannot build a merge candidate. The bug and integration issue forms and pull request template record reproduction steps, evidence, related revisions, ownership and application order. Dependabot proposes weekly npm and Actions updates as reviewable pulls.
@@ -36,3 +37,5 @@ jobs:
 ```
 
 **Upstream changes.** The host check compares the Git blob IDs in `.github/upstream-workflows.json` against the live host tree. Review additions, removals and edits in the parent, adapt the corresponding Academy workflows, and update the reference revision and reviewed blob IDs together. An outstanding migration is reported as a handoff item. Broken host routes, consumer assertions or unreviewed workflow drift fail the run.
+
+The private host's `academy-compatibility.yml` is the downstream caller. Its review pins both the reusable workflow and the Academy source to the same immutable commit. With `verify_vendor: true`, the host checks the complete contents of both copies of `bazi/` against a fresh build. The browser module at `/bazi/current-signals.js` exports `signalsForCurrentBirth(birth, year)` for the member Current.

@@ -9,11 +9,10 @@ import {
 import {
   deriveBirth,
   civilBounds,
-  castPillars,
-  castLuck,
   type LuckDecade,
 } from "./cast";
-import type { ChartRow } from "@/providers/data";
+import type { ChartView } from "./chart-record";
+import { consensus } from "./birth-reading";
 
 export interface AlmanacChart {
   natal: NatalPairs | null;
@@ -31,37 +30,18 @@ export function visitChart(record: BirthRecord, label: string): AlmanacChart {
   };
 }
 const pad = (n: number) => String(n).padStart(2, "0");
-export function keptChart(row: ChartRow): AlmanacChart {
-  const date = [row.birthYear, pad(row.birthMonth), pad(row.birthDay)].join(
-    "-"
-  );
-  const common = {
-    date,
-    tz: row.birthZone || "Asia/Shanghai",
-    sex: row.birthSex ?? undefined,
-    solarTime: "civil",
-    ziConvention: "whole",
-  } as const;
-  if (row.birthHour == null || row.birthMinute == null)
-    return visitChart({ ...common, untimed: true }, row.label);
-  // Kept records predate the visit form and retain the Desk's civil-day rule at late Zi.
-  const args = [
-    row.birthYear,
-    row.birthMonth,
-    row.birthDay,
-    row.birthHour,
-    row.birthMinute,
-    common.tz,
-  ] as const;
-  return {
-    natal: natalPairs(castPillars(...args)),
-    birthZone: common.tz,
-    label: row.label,
-    decades:
-      row.birthSex && row.birthZone
-        ? castLuck(...args, row.birthSex).decades
-        : [],
-  };
+export function keptChart(chart: ChartView): AlmanacChart {
+  // The Desk has already resolved legacy noon records, clock folds and ranges.
+  let natal = chart.pillars ? natalPairs(chart.pillars) : null;
+  if (!natal && chart.windows.length) {
+    const p = consensus(chart.windows);
+    if (p.yearStem != null && p.yearBranch != null && p.monthStem != null && p.monthBranch != null &&
+        p.dayStem != null && p.dayBranch != null) {
+      natal = {year: pairName(p.yearStem, p.yearBranch), month: pairName(p.monthStem, p.monthBranch),
+        day: pairName(p.dayStem, p.dayBranch), hour: null};
+    }
+  }
+  return {natal, birthZone: chart.birthZone, label: chart.label, decades: chart.luck?.decades ?? []};
 }
 export function decadeAt(chart: AlmanacChart | null, utc: number) {
   if (!chart?.decades.length) return null;

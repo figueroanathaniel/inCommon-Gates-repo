@@ -1,9 +1,10 @@
+import type { ChartView } from "@/lib/chart-record";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Shell } from "@/components/academy/chrome";
 import { SessionCast } from "@/components/academy/session-cast";
 import { ViewMode } from "@/components/academy/view-mode";
-import { api, useWho, type ChartRow } from "@/providers/data";
+import { api, useWho } from "@/providers/data";
 import { almanacAsk, calendarFact, readingTurn } from "@/content/almanac-turns";
 import { takeAskTurn } from "@/content/sign-lines";
 import { deviceZone } from "@/lib/zones";
@@ -110,7 +111,7 @@ function Probe({
     </div>
   );
 }
-function Room({ rows, account }: { rows: ChartRow[]; account: string }) {
+function Room({ rows, account }: { rows: ChartView[]; account: string }) {
   const zone = useMemo(deviceZone, []);
   const { mode } = useChartPrefs();
   const [params, setParams] = useSearchParams();

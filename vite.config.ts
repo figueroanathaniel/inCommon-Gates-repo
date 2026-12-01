@@ -22,5 +22,12 @@ export default defineConfig({
   build: {
     outDir: path.resolve(__dirname, "dist"),
     emptyOutDir: true,
+    rollupOptions: {
+      input: { index: path.resolve(__dirname, "index.html"), current: path.resolve(__dirname, "src/lib/current-bridge.ts") },
+      preserveEntrySignatures: "exports-only",
+      output: {
+        entryFileNames: chunk => chunk.name === "current" ? "current-signals.js" : "assets/[name]-[hash].js",
+      },
+    },
   },
 });

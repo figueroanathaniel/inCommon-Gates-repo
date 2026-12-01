@@ -1,3 +1,5 @@
+import { utcFor } from "./birth-clock";
+export { utcFor as wallToUtc } from "./birth-clock";
 import { beijingLunar, solarClock, termHorizon, type BirthRecord } from "../../contracts/bazi-classical";
 import { Solar } from "lunar-javascript";
 
@@ -25,14 +27,6 @@ function zoneOffsetMin(zone: string, utcMs: number): number {
   return Math.round((asUtc - utcMs) / 60000);
 }
 
-/** The UTC instant of a wall clock time in `zone`. Asked twice, since the offset depends on the instant. */
-export function wallToUtc(zone: string, y: number, mo: number, d: number, h: number, mi: number): number {
-  const wall = Date.UTC(y, mo - 1, d, h, mi);
-  let t = wall - zoneOffsetMin(zone, wall) * 60000;
-  t = wall - zoneOffsetMin(zone, t) * 60000;
-  return t;
-}
-
 export function isZone(zone: string): boolean {
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: zone });
@@ -52,12 +46,15 @@ export function isZone(zone: string): boolean {
  * local wall time. A birth in New York near a solar term then takes the
  * month it was actually born in, and an evening birth there keeps its own day.
  */
-export function castPillars(year: number, month: number, day: number, hour: number, minute: number, zone = "Asia/Shanghai") {
-  const utc = wallToUtc(zone, year, month, day, hour, minute);
-  const cn = new Date(utc + 8 * 3600000);
-  const ecCn = Solar.fromYmdHms(cn.getUTCFullYear(), cn.getUTCMonth() + 1, cn.getUTCDate(), cn.getUTCHours(), cn.getUTCMinutes(), 0)
-    .getLunar().getEightChar();
-  const ecLocal = Solar.fromYmdHms(year, month, day, hour, minute, 0).getLunar().getEightChar();
+export function castPillars(year: number, month: number, day: number, hour: number, minute: number, zone = "Asia/Shanghai", offset?: number) {
+  const utc = utcFor(zone, year, month, day, hour, minute, offset);
+  return pillarsAt(Date.UTC(year, month - 1, day, hour, minute), utc);
+}
+
+export function pillarsAt(wall: number, utc: number) {
+  const local = new Date(wall);
+  const ecCn = beijingLunar(utc).getEightChar();
+  const ecLocal = Solar.fromYmdHms(local.getUTCFullYear(), local.getUTCMonth() + 1, local.getUTCDate(), local.getUTCHours(), local.getUTCMinutes(), 0).getLunar().getEightChar();
   const pair = (ganzhi: string) => ({
     stem: GAN.indexOf(ganzhi.charAt(0)),
     branch: ZHI.indexOf(ganzhi.charAt(1)),
@@ -113,9 +110,9 @@ export interface LuckPillars {
  */
 export function castLuck(
   year: number, month: number, day: number, hour: number, minute: number,
-  zone: string, sex: BirthSex, count = 8,
+  zone: string, sex: BirthSex, count = 8, offset?: number,
 ): LuckPillars {
-  const utc = wallToUtc(zone, year, month, day, hour, minute);
+  const utc = utcFor(zone, year, month, day, hour, minute, offset);
   return luckAt(utc, year, month, day, hour, minute, sex, count);
 }
 
@@ -149,11 +146,14 @@ function luckAt(
 export function luckOf(r: {
   birthYear: number | null; birthMonth: number | null; birthDay: number | null;
   birthHour: number | null; birthMinute: number | null; birthZone: string | null; birthSex: string | null;
-}): (LuckPillars & { current: number | null }) | null {
+}, offset?: number): (LuckPillars & { current: number | null }) | null {
   if (r.birthYear == null || r.birthMonth == null || r.birthDay == null || r.birthHour == null || r.birthMinute == null) return null;
   if (!r.birthZone || !isZone(r.birthZone)) return null;
   if (r.birthSex !== "m" && r.birthSex !== "f") return null;
-  const luck = castLuck(r.birthYear, r.birthMonth, r.birthDay, r.birthHour, r.birthMinute, r.birthZone, r.birthSex);
+  // A stored offset fixes the instant even if a later time-zone database revises its history.
+  const utc = offset == null ? utcFor(r.birthZone, r.birthYear, r.birthMonth, r.birthDay, r.birthHour, r.birthMinute)
+    : Date.UTC(r.birthYear, r.birthMonth - 1, r.birthDay, r.birthHour, r.birthMinute) - offset * 1000;
+  const luck = luckAt(utc, r.birthYear, r.birthMonth, r.birthDay, r.birthHour, r.birthMinute, r.birthSex, 8);
   /* Which decade is open today, by the birth's own calendar. */
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: r.birthZone }).format(new Date());
   let current: number | null = null;

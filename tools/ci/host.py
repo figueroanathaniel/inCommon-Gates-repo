@@ -68,10 +68,24 @@ def main():
     files = tree(host)
     print(f"Host revision: {host}", flush=True)
     publish = tomllib.loads(contents(files, "netlify.toml").decode())["build"]["publish"].strip("/")
+    vendor_trees = {}
     for root in dict.fromkeys(["", publish + "/" if publish and publish != "." else ""]):
         check_mount(files, root)
-    missing = [p.name for p in sorted(Path("migrations").glob("*.sql"))
-               if "server/migrations/" + p.name not in files]
+        prefix = root + "bazi/"
+        vendor_trees[prefix] = {name[len(prefix):]: blob for name, blob in files.items() if name.startswith(prefix)}
+    (output / "vendor-trees.json").write_text(json.dumps(vendor_trees))
+    receipt_path = "server/migrations/academy-sources.json"
+    receipts = json.loads(contents(files, receipt_path)) if receipt_path in files else {}
+    missing = []
+    for source in sorted(Path("migrations").glob("*.sql")):
+        if source.name in receipts:
+            receipt = receipts[source.name]
+            source_blob = subprocess.check_output(["git", "hash-object", str(source)], text=True).strip()
+            if (receipt["sourceBlob"] != source_blob or not receipt["files"] or
+                any(files.get("server/migrations/" + name) != blob for name, blob in receipt["files"].items())):
+                raise ValueError("Host migration mapping changed: " + source.name)
+        elif "server/migrations/" + source.name not in files:
+            missing.append(source.name)
     print("Migrations awaiting vendoring:", ", ".join(missing) or "none")
     current_ref = os.environ.get("CURRENT_REF")
     current_sha = commit(current_ref) if current_ref else host
@@ -89,6 +103,8 @@ def main():
         print("This host revision does not ship Current. Supply current_ref for a paired check.")
     observed = {k: v for k, v in files.items()
                 if re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml|\.github/dependabot\.yml", k)}
+    # This caller belongs to the consumer. Its pinned revision is reviewed on the host PR.
+    observed.pop(".github/workflows/academy-compatibility.yml", None)
     changed = sorted(k for k in observed.keys() | reference["files"].keys()
                      if observed.get(k) != reference["files"].get(k))
     if changed:

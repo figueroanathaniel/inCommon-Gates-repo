@@ -22,6 +22,10 @@ on:
         type: string
       current_ref:
         type: string
+      verify_vendor:
+        description: Rebuild the Academy and require both host copies to match byte for byte
+        type: boolean
+        default: false
     secrets:
       INCOMMON_HOST_READ_TOKEN:
         required: false
@@ -73,3 +77,8 @@ jobs:
             ./node_modules/.bin/esbuild contracts/bazi.ts --bundle --platform=node --outfile="$RUNNER_TEMP/academy.cjs"
             node tools/ci/current.cjs "$RUNNER_TEMP/academy.cjs" "$RUNNER_TEMP/current"
           fi
+      - name: Rebuild the pinned Academy and compare both vendored trees
+        if: inputs.verify_vendor
+        run: |
+          npm run build
+          python3 tools/ci/verify-vendor.py dist "$RUNNER_TEMP/current/vendor-trees.json"
