@@ -24,7 +24,7 @@
     --jade: #2fff8f;
     --jade-tx: #1f6b3e;
     --ok: #3f6b4a;
-    --safety: #e5534d; /* safety controls only, never an error or a delete */
+    --safety: #e5534d; /* Destructive controls and form alerts. */
     --warn: #8a4b14; /* errors and destructive actions */
     --warn-ink: #8a4b14;
     --fd: 'Noto Serif SC', 'EB Garamond', Georgia, serif;
@@ -42,8 +42,8 @@
     --tx: #eef0f8;
     --txr: 238, 240, 248;
     --gilt: #b79bff;
-    --ac2: #8b5cf6;
-    --ac2r: 139, 92, 246;
+    --ac2: #968155;
+    --ac2r: 150, 129, 85;
     --atmc: 47, 79, 214;
     --atmc2: 242, 214, 158;
     --paper: #eef0f8;
@@ -115,12 +115,6 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  .rule-fade {
-    background: linear-gradient(to right, transparent, rgba(var(--ac2r), 0.55), transparent);
-  }
-  .rule-fade-dark {
-    background: linear-gradient(to right, transparent, rgba(var(--txr), 0.3), transparent);
-  }
 }
 
 /* The ground. On parchment: the paper's own grain, warm fibres and a
@@ -241,3 +235,10 @@ body::before {
 /* 中文: an English gloss under a room's own name is put away while the house is read in characters. */
 html[lang="zh-Hant"] [data-en] { display: none; }
 html:not([lang="zh-Hant"]) [data-zh] { display: none; }
+
+/* A reference row becomes a labelled entry wherever the full table cannot fit. */
+.academy-reference { @apply block min-[820px]:table; }
+.academy-reference thead { @apply hidden min-[820px]:table-header-group; }
+.academy-reference tbody { @apply block min-[820px]:table-row-group; }
+.academy-reference tbody tr { @apply block pb-4 min-[820px]:table-row min-[820px]:pb-0; }
+.academy-reference tbody td { @apply grid grid-cols-[minmax(5rem,1fr)_minmax(0,3fr)] gap-x-2 py-2 min-[820px]:table-cell min-[820px]:py-3; }

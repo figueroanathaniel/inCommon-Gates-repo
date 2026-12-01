@@ -13,8 +13,8 @@ export function StemsTable({ dark = true }: { dark?: boolean }) {
   const td = zh ? "font-han" : "font-gloss";
   const heads = zh ? ["干", "五行", "陰陽", "其象"] : ["Name", "Phase", "Breath", "Quality"];
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse text-left">
+    <div className="min-w-0">
+      <table className="academy-reference w-full border-collapse text-left">
         <thead>
           <tr className={th} style={{ color: "var(--gilt)" }}>
             {heads.map((h, i) => (
@@ -25,16 +25,16 @@ export function StemsTable({ dark = true }: { dark?: boolean }) {
         <tbody>
           {STEMS.map((s) => (
             <tr key={s.index}>
-              <td className="border-b py-3 pr-4" style={{ borderColor: line }}>
+              <td className="border-b py-3 pr-4" style={{ borderColor: line }}><span className="text-sm font-medium min-[820px]:hidden">{heads[0]}</span>
                 <span className={zh ? "font-han text-[26px] font-semibold" : "font-gloss text-[18px] font-semibold"} style={{ color: ink }}>{zh ? s.hanzi : s.english}</span>
               </td>
-              <td className={td + " border-b py-3 pr-4 text-[15px]"} style={{ borderColor: line, color: ink }}>
+              <td className={td + " border-b py-3 pr-4 text-[15px]"} style={{ borderColor: line, color: ink }}><span className="text-sm font-medium min-[820px]:hidden">{heads[1]}</span>
                 {zh ? PHASES[s.phase].hanzi : PHASES[s.phase].english}
               </td>
-              <td className={td + " border-b py-3 pr-4 text-[15px]"} style={{ borderColor: line, color: ink }}>
+              <td className={td + " border-b py-3 pr-4 text-[15px]"} style={{ borderColor: line, color: ink }}><span className="text-sm font-medium min-[820px]:hidden">{heads[2]}</span>
                 {zh ? (s.yinyang === "yang" ? "陽" : "陰") : s.yinyang === "yang" ? "Yang" : "Yin"}
               </td>
-              <td className={td + " border-b py-3 text-[14px] leading-snug"} style={{ borderColor: line, color: sub }}>
+              <td className={td + " border-b py-3 text-[14px] leading-snug"} style={{ borderColor: line, color: sub }}><span className="text-sm font-medium min-[820px]:hidden">{heads[3]}</span>
                 {zh ? s.qualityZh : s.quality}
               </td>
             </tr>
@@ -55,8 +55,8 @@ export function BranchesTable({ dark = true }: { dark?: boolean }) {
   const td = zh ? "font-han" : "font-gloss";
   const heads = zh ? ["支", "生肖", "五行", "時辰", "藏干"] : ["Name", "Creature", "Phase", "Hours", "Hidden stems"];
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[620px] border-collapse text-left">
+    <div className="min-w-0">
+      <table className="academy-reference w-full border-collapse text-left">
         <thead>
           <tr className={th} style={{ color: "var(--gilt)" }}>
             {heads.map((h, i) => (
@@ -67,19 +67,19 @@ export function BranchesTable({ dark = true }: { dark?: boolean }) {
         <tbody>
           {BRANCHES.map((b) => (
             <tr key={b.index}>
-              <td className="border-b py-3 pr-4" style={{ borderColor: line }}>
+              <td className="border-b py-3 pr-4" style={{ borderColor: line }}><span className="text-sm font-medium min-[820px]:hidden">{heads[0]}</span>
                 <span className={zh ? "font-han text-[26px] font-semibold" : "font-gloss text-[18px] font-semibold"} style={{ color: ink }}>{zh ? b.hanzi : b.english}</span>
               </td>
-              <td className={td + " border-b py-3 pr-4 text-[15px]"} style={{ borderColor: line, color: ink }}>
+              <td className={td + " border-b py-3 pr-4 text-[15px]"} style={{ borderColor: line, color: ink }}><span className="text-sm font-medium min-[820px]:hidden">{heads[1]}</span>
                 {zh ? b.animalHanzi : b.animal}
               </td>
-              <td className={td + " border-b py-3 pr-4 text-[15px]"} style={{ borderColor: line, color: ink }}>
+              <td className={td + " border-b py-3 pr-4 text-[15px]"} style={{ borderColor: line, color: ink }}><span className="text-sm font-medium min-[820px]:hidden">{heads[2]}</span>
                 {zh ? PHASES[b.phase].hanzi : PHASES[b.phase].english}
               </td>
-              <td className={td + " border-b py-3 pr-4 text-[13px]"} style={{ borderColor: line, color: sub }}>
+              <td className={td + " border-b py-3 pr-4 text-[13px]"} style={{ borderColor: line, color: sub }}><span className="text-sm font-medium min-[820px]:hidden">{heads[3]}</span>
                 {zh ? b.hoursZh : b.hours}
               </td>
-              <td className={td + " border-b py-3 text-[14px]"} style={{ borderColor: line, color: "var(--gilt)" }}>
+              <td className={td + " border-b py-3 text-[14px]"} style={{ borderColor: line, color: "var(--gilt)" }}><span className="text-sm font-medium min-[820px]:hidden">{heads[4]}</span>
                 {b.hiddenStems.map((i) => (zh ? STEMS[i].hanzi : STEMS[i].english)).join(zh ? " " : ", ")}
               </td>
             </tr>
@@ -177,8 +177,8 @@ export function GodsTable({ dark = true }: { dark?: boolean }) {
   ] as const;
   const td = zh ? "font-han" : "font-gloss";
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[600px] border-collapse text-left">
+    <div className="min-w-0">
+      <table className="academy-reference w-full border-collapse text-left">
         <thead>
           <tr className={zh ? "font-han text-[14px] tracking-[0.2em]" : "font-gloss text-[12px] uppercase tracking-[0.18em]"} style={{ color: "var(--gilt)" }}>
             <th className="border-b py-3 pr-4 font-medium" style={{ borderColor: line }}>{zh ? "與日主之關係" : "Relation to the Day Master"}</th>
@@ -189,15 +189,15 @@ export function GodsTable({ dark = true }: { dark?: boolean }) {
         <tbody>
           {rows.map(([rel, relZh, g]) => (
             <tr key={g.hanzi}>
-              <td className={td + " border-b py-3 pr-4 text-[14px]"} style={{ borderColor: line, color: sub }}>{zh ? relZh : rel}</td>
-              <td className="border-b py-3 pr-4" style={{ borderColor: line }}>
+              <td className={td + " border-b py-3 pr-4 text-[14px]"} style={{ borderColor: line, color: sub }}><span className="text-sm font-medium min-[820px]:hidden">{zh ? "與日主之關係" : "Relation"}</span>{zh ? relZh : rel}</td>
+              <td className="border-b py-3 pr-4" style={{ borderColor: line }}><span className="text-sm font-medium min-[820px]:hidden">{zh ? "十神" : "God"}</span>
                 {zh ? (
                   <span className="font-han text-[20px] font-semibold" style={{ color: ink }}>{g.hanzi}</span>
                 ) : (
                   <span className="font-gloss text-[15px] font-semibold" style={{ color: "var(--gilt)" }}>{g.english}</span>
                 )}
               </td>
-              <td className={td + " border-b py-3 text-[14px] leading-snug"} style={{ borderColor: line, color: sub }}>{zh ? g.readingZh : g.reading}</td>
+              <td className={td + " border-b py-3 text-[14px] leading-snug"} style={{ borderColor: line, color: sub }}><span className="text-sm font-medium min-[820px]:hidden">{zh ? "其義" : "Reading"}</span>{zh ? g.readingZh : g.reading}</td>
             </tr>
           ))}
         </tbody>

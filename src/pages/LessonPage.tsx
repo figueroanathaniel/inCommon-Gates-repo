@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router";
 import { LESSONS, type FourPillars } from "@contracts/bazi";
-import { Shell, Seal, Rule, JadeButton, GhostButton } from "@/components/academy/chrome";
+import { Shell, Seal, JadeButton, GhostButton } from "@/components/academy/chrome";
 import { StemsTable, BranchesTable, PhasesDiagram, GodsTable, JiaziCycle } from "@/components/academy/tables";
 import { PillarChart } from "@/components/academy/pillars";
 import { MirrorReading } from "@/components/academy/mirror";
@@ -100,7 +100,6 @@ export default function LessonPage() {
 
         {body.table ? (
           <div className="mx-auto mt-14 max-w-3xl">
-            <Rule dark className="mb-10" />
             <TableFor kind={body.table} />
           </div>
         ) : null}
@@ -145,7 +144,6 @@ export default function LessonPage() {
 
         {/* The mark and the doors */}
         <div className="mx-auto mt-16 max-w-2xl">
-          <Rule dark />
           <div className="mt-10 flex flex-col items-center gap-4">
             {isAuthenticated ? (
               read ? (

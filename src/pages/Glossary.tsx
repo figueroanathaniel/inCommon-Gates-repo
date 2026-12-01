@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Shell, Seal, Rule } from "@/components/academy/chrome";
+import { Shell, Seal } from "@/components/academy/chrome";
 import { STEMS, BRANCHES, PHASES, PILLAR_LABELS, TEN_GODS } from "@contracts/bazi";
 import { useT, useZh, YINYANG_ZH } from "@/lib/lang";
 import { BRANCH_LINE, GOD_LINE, STEM_LINE } from "@/content/sign-lines";
@@ -169,7 +169,6 @@ export default function Glossary() {
         </Entry>
       ))}
 
-      <Rule className="mt-20" />
     </Shell>
   );
 }

@@ -589,7 +589,7 @@ function Play({ pick, chapter, onChapter, onLeave, onLost }: { pick: Pick; chapt
                 <button type="button" className={btn + " font-han cursor-default"} style={chip} aria-disabled="true" aria-label="Chinese, coming soon" data-lang-soon><span lang="zh-Hant">中文 · {ZH_SOON}</span></button>
               )}
               <button type="button" className={btn} style={{ ...chip, borderColor: soundOn ? GOLD : "rgba(244,236,216,.28)" }} aria-pressed={soundOn} onClick={toggleSound}>{t("Sound", "聲音")}</button>
-              <a href={HELP} className={btn} style={{ background: "var(--safety)", color: "#141418", fontWeight: 700 }}>{t("Get Help", "尋求協助")}</a>
+              <a href={HELP} className={btn} style={{ ...chip, borderColor: GOLD, fontWeight: 700 }}>{t("Get Help", "尋求協助")}</a>
               <button type="button" className={btn} style={chip} onClick={onLeave}>{t("Leave the road", "離開這條路")}</button>
             </div>
           </div>

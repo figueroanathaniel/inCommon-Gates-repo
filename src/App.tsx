@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route, Navigate } from "react-router";
+import { Routes, Route, Navigate, useLocation } from "react-router";
 import Gate from "./pages/Gate";
 import Hall from "./pages/Hall";
 import Glossary from "./pages/Glossary";
@@ -13,10 +13,17 @@ import NotFound from "./pages/NotFound";
 // The road is three.js, so it is fetched only when the garden is entered.
 const Journey = lazy(() => import("./pages/Journey"));
 
+const Almanac = lazy(() => import("./pages/Almanac"));
+
 export default function App() {
+  const location = useLocation();
+  if (location.pathname === "/" && new URLSearchParams(location.search).get("room") === "almanac") {
+    return <Navigate replace to={{pathname:"/almanac", search:location.search, hash:location.hash}} />;
+  }
   return (
     <Routes>
       <Route path="/" element={<Gate />} />
+      <Route path="/almanac" element={<Suspense fallback={null}><Almanac /></Suspense>} />
       <Route path="/hall" element={<Hall />} />
       <Route path="/glossary" element={<Glossary />} />
       <Route path="/scroll/:lessonId" element={<LessonPage />} />

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { LESSONS, PHASES, STEMS, tenGodOf, type FourPillars } from "@contracts/bazi";
-import { Shell, Seal, Rule, GhostButton } from "@/components/academy/chrome";
+import { Shell, Seal, GhostButton } from "@/components/academy/chrome";
 import { MirrorReading } from "@/components/academy/mirror";
 import { PillarChart } from "@/components/academy/pillars";
 import { LuckRoad } from "@/components/academy/luck";
@@ -139,7 +139,6 @@ export default function Teacher() {
           </>
         )}
       </section>
-      <Rule dark className="mb-16" />
     </Shell>
   );
 }

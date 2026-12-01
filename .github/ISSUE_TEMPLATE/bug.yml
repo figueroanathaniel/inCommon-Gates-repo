@@ -1,0 +1,22 @@
+name: Bug or regression
+description: Record an Academy failure and the evidence needed to correct it.
+title: "[Bug] "
+body:
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Include the room or procedure, steps, and a synthetic example when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Affected versions and evidence
+      description: Link the revision, run, or related pull request. Use synthetic chart details for public reports.

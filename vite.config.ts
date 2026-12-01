@@ -1,3 +1,4 @@
+import { academyRpc } from "./server/almanac-http"
 import path from "path"
 const __dirname = import.meta.dirname
 import react from "@vitejs/plugin-react"
@@ -8,7 +9,7 @@ import { defineConfig } from "vite"
 // the same sign in. It has no server. Every asset and route carries the base.
 export default defineConfig({
   base: "/bazi/",
-  plugins: [react()],
+  plugins: [react(), academyRpc()],
   server: {
     port: 3000,
   },

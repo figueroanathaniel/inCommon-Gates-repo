@@ -70,8 +70,18 @@ export function b1Forms<C>(t: Tree<C>, ctx: C): string[] {
  * once, all 36 branches of one voice come before any repeats, and each part
  * steps to its next form every time it comes round.
  */
-export function say<C>(t: Tree<C>, ctx: C, yy: YinYang, turn = 0, salt = 0): string {
+export interface SentenceTurns<C> {
+  openings: [Txt<C>, Txt<C>, Txt<C>];
+  middles: [Txt<C>, Txt<C>, Txt<C>, Txt<C>];
+  closes: Record<YinYang, Trio<C>>;
+}
+
+export function say<C>(t: Tree<C> | SentenceTurns<C>, ctx: C, yy: YinYang, turn = 0, salt = 0): string {
   const i = turn + salt;
+  if ("openings" in t) {
+    return [txt(t.openings[mod(i, 3)], ctx), txt(t.middles[mod(i, 4)], ctx),
+      txt(t.closes[yy][mod(i + Math.floor(turn / 12), 3)], ctx)].join(" ");
+  }
   const a = form(t.a[mod(i, 3)], ctx, Math.floor(i / 3));
   const b = form(t.b[mod(i, 4)], ctx, Math.floor(i / 4));
   const c = form(t.c[mod(i + Math.floor(turn / 12), 3)][yy], ctx, Math.floor(i / 3));

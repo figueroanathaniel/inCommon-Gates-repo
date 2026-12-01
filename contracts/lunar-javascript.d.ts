@@ -1,5 +1,6 @@
 declare module "lunar-javascript" {
   export interface EightChar {
+    setSect(sect: 1 | 2): void;
     getYear(): string;
     getMonth(): string;
     getDay(): string;
@@ -29,4 +30,19 @@ declare module "lunar-javascript" {
   export const Solar: {
     fromYmdHms(y: number, m: number, d: number, h: number, i: number, s: number): Solar;
   };
+}
+
+declare module "lunar-javascript" {
+  export const LunarUtil: {
+    getXunKong(pair: string): string;
+    NAYIN: Record<string, string>;
+  };
+  export interface JieQi { getName(): string; getSolar(): Solar }
+  export interface Lunar {
+    getPrevJieQi(): JieQi;
+    getNextJie(): JieQi;
+    getPrevJie(): JieQi;
+    getJieQiTable(): Record<string, Solar>;
+  }
+  export interface Solar { toYmdHms(): string }
 }

@@ -7,6 +7,7 @@ import { useSyncExternalStore } from "react";
 */
 
 export interface ChartPrefs {
+  mode: "reader" | "practitioner";
   hidden: boolean;
   gods: boolean;
   season: boolean;
@@ -15,13 +16,14 @@ export interface ChartPrefs {
 }
 
 const KEY = "incommon.bazi.view.v1";
-const DEFAULTS: ChartPrefs = { hidden: false, gods: false, season: false, table: "list", lang: "en" };
+const DEFAULTS: ChartPrefs = { mode: "reader", hidden: false, gods: false, season: false, table: "list", lang: "en" };
 
 function load(): ChartPrefs {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
     if (!raw || typeof raw !== "object") return DEFAULTS;
     return {
+      mode: raw.mode === "practitioner" ? "practitioner" : "reader",
       hidden: raw.hidden === true,
       gods: raw.gods === true,
       season: raw.season === true,
