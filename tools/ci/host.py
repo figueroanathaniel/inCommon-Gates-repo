@@ -68,8 +68,12 @@ def main():
     files = tree(host)
     print(f"Host revision: {host}", flush=True)
     publish = tomllib.loads(contents(files, "netlify.toml").decode())["build"]["publish"].strip("/")
+    vendor_trees = {}
     for root in dict.fromkeys(["", publish + "/" if publish and publish != "." else ""]):
         check_mount(files, root)
+        prefix = root + "bazi/"
+        vendor_trees[prefix] = {name[len(prefix):]: blob for name, blob in files.items() if name.startswith(prefix)}
+    (output / "vendor-trees.json").write_text(json.dumps(vendor_trees))
     missing = [p.name for p in sorted(Path("migrations").glob("*.sql"))
                if "server/migrations/" + p.name not in files]
     print("Migrations awaiting vendoring:", ", ".join(missing) or "none")
@@ -89,6 +93,8 @@ def main():
         print("This host revision does not ship Current. Supply current_ref for a paired check.")
     observed = {k: v for k, v in files.items()
                 if re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml|\.github/dependabot\.yml", k)}
+    # This caller belongs to the consumer. Its pinned revision is reviewed on the host PR.
+    observed.pop(".github/workflows/academy-compatibility.yml", None)
     changed = sorted(k for k in observed.keys() | reference["files"].keys()
                      if observed.get(k) != reference["files"].get(k))
     if changed:

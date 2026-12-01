@@ -1,3 +1,4 @@
+import { signalsForCurrentBirth } from "./current-bridge";
 import { chartView, type ChartRow } from "./chart-record";
 import { castLuck, castPillars } from "./cast";
 import { describe, expect, it } from "vitest";
@@ -83,4 +84,18 @@ it("keeps Desk clock evidence when opening the Almanac", () => {
   const ingress = keptChart(chartView({...row, birthMonth: 2, birthDay: 4, birthHour: null, birthMinute: null,
     clock: {kind: "range", start: 205, end: 210}}));
   expect(ingress.natal).toBeNull();
+});
+
+it("passes known and untimed chart evidence to Current and withholds ambiguous births", () => {
+  const sample = {date: "1994-02-17", time: "00:37", tzName: zone};
+  const timed = signalsForCurrentBirth(sample, 2027);
+  expect(timed.length).toBeGreaterThan(0);
+  expect(timed.every(row => row.sourceTraceId.startsWith("甲戌.丙寅.甲戌.甲子."))).toBe(true);
+  const untimed = signalsForCurrentBirth({...sample, untimed: true}, 2027);
+  expect(untimed.length).toBeGreaterThan(0);
+  expect(untimed.every(row => row.sourceTraceId.includes(".unknown."))).toBe(true);
+  expect(signalsForCurrentBirth({date: "2024-02-04", tzName: zone, untimed: true}, 2027)).toEqual([]);
+  const fold = {date: "2024-11-03", time: "01:30", tzName: zone};
+  expect(signalsForCurrentBirth(fold, 2027)).toEqual([]);
+  expect(signalsForCurrentBirth({...fold, tzOffsetMinutes: -300}, 2027).length).toBeGreaterThan(0);
 });

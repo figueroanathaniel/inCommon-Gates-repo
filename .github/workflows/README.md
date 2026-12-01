@@ -36,3 +36,5 @@ jobs:
 ```
 
 **Upstream changes.** The host check compares the Git blob IDs in `.github/upstream-workflows.json` against the live host tree. Review additions, removals and edits in the parent, adapt the corresponding Academy workflows, and update the reference revision and reviewed blob IDs together. An outstanding migration is reported as a handoff item. Broken host routes, consumer assertions or unreviewed workflow drift fail the run.
+
+The private host's `academy-compatibility.yml` is the downstream caller. Its review pins both the reusable workflow and the Academy source to the same immutable commit. With `verify_vendor: true`, the host checks the complete contents of both copies of `bazi/` against a fresh build. The browser module at `/bazi/current-signals.js` exports `signalsForCurrentBirth(birth, year)` for the member Current.
