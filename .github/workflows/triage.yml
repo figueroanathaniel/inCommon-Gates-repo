@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '19 */6 * * *'
   workflow_run:
-    workflows: [Gates]
+    workflows: [Gates, inCommon rollout readiness]
     types: [completed]
     branches: [main]
   # Handles PRs that cannot trigger ordinary pull_request CI due to conflicts.
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   reconcile:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push')
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push' || github.event.workflow_run.name == 'inCommon rollout readiness')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

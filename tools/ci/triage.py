@@ -47,6 +47,20 @@ def report():
         findings.extend(f"  - [{job['name']}]({job['html_url']})" for job in jobs if job["conclusion"] in FAILURES)
     elif not latest or latest["conclusion"] != "success":
         pending = True
+    rollout = api(f"actions/workflows/incommon-rollout-readiness.yml/runs?branch={MAIN}&per_page=1")["workflow_runs"]
+    if rollout:
+        run = rollout[0]
+        if run["status"] != "completed":
+            pending = True
+        else:
+            jobs = api(f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs")["jobs"]
+            results = {job["name"]: job["conclusion"] for job in jobs}
+            if results.get("access") == "failure" or results.get("integration") == "skipped":
+                findings.append(f"Restore private host read access and rerun the [live integration check]({run['html_url']}).")
+            elif run["conclusion"] in FAILURES:
+                findings.append(f"Review and rerun the [failed host integration check]({run['html_url']}).")
+            elif run["conclusion"] != "success":
+                pending = True
     for pull in pages("pulls?state=open"):
         number = pull["number"]
         detail = api(f"pulls/{number}")
@@ -91,7 +105,7 @@ def main():
             api(f"issues/{issue['number']}", "PATCH", body=body)
     elif issue and not pending:
         api(f"issues/{issue['number']}", "PATCH", state="closed", state_reason="completed",
-            body=body + "\n\nThe default branch passed and the open pulls have no known conflicts.")
+            body=body + "\n\nThe monitored checks have recovered and the open pulls have no known conflicts.")
 
 
 if __name__ == "__main__":
