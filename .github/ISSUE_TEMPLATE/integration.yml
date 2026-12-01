@@ -1,0 +1,21 @@
+name: Coordinate a repository change
+description: Track a contract, data migration, or vendor handoff with a partner repository.
+body:
+  - type: textarea
+    id: references
+    attributes:
+      label: Repositories, revisions, and related work
+      description: Include public references or a shareable identifier for private work.
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: What changes, who owns each side, and in which order?
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Compatibility evidence and recovery steps
+      description: Include the artifact revision, relevant checks, and what would trigger a rollback.

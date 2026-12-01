@@ -1,0 +1,75 @@
+name: Gates
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gates-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  accuracy:
+    uses: ./.github/workflows/calculator-accuracy.yml
+  regressions:
+    uses: ./.github/workflows/calculator-regressions.yml
+  reading:
+    uses: ./.github/workflows/commons-definition-audit.yml
+  bundle:
+    uses: ./.github/workflows/auto-build-bundle.yml
+  layout:
+    needs: bundle
+    uses: ./.github/workflows/placement-loading.yml
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Check for new lint findings
+        run: npm run lint -- --suppressions-location .github/eslint-baseline.json
+      - name: Validate GitHub workflows
+        run: |
+          curl -fsSL --retry 3 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint"
+  migrations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: academy_test_only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: academy_test_only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Apply migrations to an empty test database and exercise row access
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f tools/ci/auth-fixture.sql
+          for file in migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 -f "$file"; done
+          psql -X -v ON_ERROR_STOP=1 -f tools/ci/check-data.sql
+  required:
+    name: Academy gates
+    if: always()
+    needs: [accuracy, regressions, reading, bundle, layout, lint, migrations]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every gate to pass
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
