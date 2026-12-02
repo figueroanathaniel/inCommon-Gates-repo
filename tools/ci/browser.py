@@ -40,6 +40,16 @@ def check_entrance(browser):
             else:
                 request.abort()
         page.wait_for_function("document.querySelector('.gate-bamboo').hasAttribute('data-painted')")
+        grove = page.locator(".gate-bamboo")
+        growth = []
+        for moment in (0, 750, 1550, 2700):
+            grove.evaluate("""(el, t) => {
+                const growth = el.getAnimations({subtree: true});
+                if (!growth.length) throw new Error("Missing bamboo growth");
+                for (const motion of growth) { motion.pause(); motion.currentTime = t; }
+            }""", moment)
+            growth.append(grove.screenshot())
+        assert len(set(growth)) == len(growth), "The shoots and canopy must grow in distinct stages"
         for width in (320, 390, 820, 1440):
             page.set_viewport_size({"width": width, "height": 844})
             metrics = page.evaluate("""() => {
@@ -52,6 +62,8 @@ def check_entrance(browser):
         page.goto(base + "?arrive=1", wait_until="domcontentloaded")
         expect(page.get_by_role("link", name="Enter the hall")).to_be_visible()
         assert page.evaluate("!document.documentElement.hasAttribute('data-arrive')")
+        assert grove.evaluate("""el => el.getAnimations({subtree: true}).length === 0 &&
+            [...el.querySelectorAll('img')].every(img => getComputedStyle(img).maskImage === 'none')""")
         page.get_by_role("link", name="Enter the hall").click()
         expect(page).to_have_url(base + "hall")
     finally:

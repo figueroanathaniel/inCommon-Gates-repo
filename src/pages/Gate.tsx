@@ -1,8 +1,7 @@
 import { Link } from "react-router";
 import { Shell, GhostButton } from "@/components/academy/chrome";
 import { api } from "@/providers/data";
-import bambooSmall from "@/assets/gate-bamboo-small.webp";
-import bamboo from "@/assets/gate-bamboo.webp";
+import { GateGrove } from "@/components/academy/gate-grove";
 import { BrandDoor } from "@/components/academy/brand";
 import { useT, useZh } from "@/lib/lang";
 
@@ -14,9 +13,7 @@ export default function Gate() {
   return (
     <Shell plaque={false}>
       <section className="gate-opening">
-        <img className="gate-bamboo" src={bamboo} srcSet={`${bambooSmall} 360w, ${bamboo} 720w`}
-          sizes="min(35vw, 400px)" alt="" width={720} height={1080} fetchPriority="high"
-          onLoad={event => { event.currentTarget.dataset.painted = ""; }} />
+        <GateGrove />
         <div className="gate-title">
           <span className="gate-name">{t("BaZi", "八字")}</span>
           <h1 className={zh ? "font-han" : "font-gloss"}>

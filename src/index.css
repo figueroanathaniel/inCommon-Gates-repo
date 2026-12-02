@@ -87,6 +87,15 @@ body::before {
     repeating-linear-gradient(97deg, rgba(34, 31, 26, .018) 0 1px, transparent 1px 7px),
     var(--bg);
 }
+/* Parchment opens from the planted edge as the night recedes. */
+@property --academy-clearing {
+  syntax: "<percentage>"; inherits: false; initial-value: -24%;
+}
+#academy-sky {
+  mask-image: radial-gradient(ellipse farthest-corner at 12% 89%,
+    transparent var(--academy-clearing), black calc(var(--academy-clearing) + 23%));
+}
+
 /* The painting has its own column. On narrow screens only the title sits
    beside it, leaving the invitation and both doors the full reading width. */
 .gate-opening {
@@ -96,11 +105,16 @@ body::before {
   padding-block: clamp(28px, 6vh, 72px);
 }
 .gate-bamboo {
-  display: block; grid-column: 1; grid-row: 1; justify-self: start; align-self: stretch;
-  width: 100%; height: 100%; min-height: 0; max-height: 34svh; object-fit: contain; object-position: left center;
+  grid-column: 1; grid-row: 1; justify-self: start; align-self: center; position: relative;
+  width: min(100%, 22.66svh); aspect-ratio: 2 / 3; overflow: hidden;
   pointer-events: none; user-select: none;
   mask-image: linear-gradient(to top, transparent, black 8%);
 }
+.grove-masks { position: absolute; }
+.grove-plant { position: absolute; height: auto; bottom: 0; }
+.grove-near { left: 0; width: 97%; }
+.grove-far { width: 73%; right: 0; bottom: 3%; transform: scaleX(-1) rotate(-5deg); opacity: .29; }
+.grove-young { width: 45%; left: 26%; bottom: 1%; transform: rotate(8deg); opacity: .66; }
 .gate-title { grid-column: 2; min-width: 0; }
 .gate-name { font-size: 14px; letter-spacing: .13em; color: var(--gilt); }
 .gate-title h1 {
@@ -111,12 +125,19 @@ body::before {
 .gate-motto { max-width: 33ch; font-size: clamp(14px, 1.45vw, 19px); line-height: 1.3; }
 .gate-invitation { grid-column: 1 / -1; min-width: 0; }
 .gate-opening { @apply min-[820px]:grid-cols-[minmax(0,.7fr)_minmax(0,1.15fr)] min-[820px]:items-start; }
-.gate-bamboo { @apply min-[820px]:row-span-2 min-[820px]:self-center min-[820px]:max-h-[min(70svh,590px)]; }
+.gate-bamboo { @apply min-[820px]:row-span-2 min-[820px]:w-[min(100%,46.66svh,393px)]; }
 .gate-invitation { @apply min-[820px]:col-start-2; }
 @media (prefers-reduced-motion: no-preference) {
-  .gate-bamboo:not([data-painted]) { opacity: 0; }
-  .gate-bamboo[data-painted] { transform-origin: 4% 96%; animation: bamboo-settle 1150ms cubic-bezier(.2,.65,.3,1) both; }
-  @keyframes bamboo-settle { from { opacity: 0; transform: rotate(-1.4deg); } to { opacity: 1; transform: none; } }
+  .grove-plant { mask-image: var(--growth-mask); }
+  .grove-stroke { stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
+  .grove-fan { transform: scale(.002); }
+  .grove-finish { opacity: 0; }
+  .gate-bamboo[data-painted] .grove-stroke { animation-name: bamboo-shoot; animation-fill-mode: both; animation-timing-function: ease-out; }
+  .gate-bamboo[data-painted] .grove-fan { animation: bamboo-leaf 480ms cubic-bezier(.2,.7,.3,1) both; }
+  .gate-bamboo[data-painted] .grove-finish { animation: bamboo-ink 220ms ease-out both; }
+  @keyframes bamboo-shoot { 3% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+  @keyframes bamboo-leaf { to { transform: scale(1); } }
+  @keyframes bamboo-ink { to { opacity: 1; } }
 }
 
 @media (prefers-reduced-motion: reduce) {

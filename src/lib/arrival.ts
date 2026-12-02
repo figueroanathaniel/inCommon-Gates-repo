@@ -11,8 +11,12 @@ export function runArrival() {
   }
   page.dataset.arrive = "opening";
   const light = sky.animate(
-    [{ opacity: 1 }, { opacity: 0 }],
-    { duration: 650, easing: "cubic-bezier(.22,.61,.36,1)", fill: "both" },
+    [
+      { opacity: 1, "--academy-clearing": "-24%" },
+      { opacity: 0.47, "--academy-clearing": "17%", offset: 0.36 },
+      { opacity: 0, "--academy-clearing": "103%" },
+    ],
+    { duration: 850, easing: "cubic-bezier(.22,.61,.36,1)", fill: "both" },
   );
   light.finished.then(() => { finish(); light.cancel(); }, finish);
 }
