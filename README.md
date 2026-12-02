@@ -50,5 +50,5 @@ Academy's own page:
   into inCommon's `server/migrations/` and are applied there.
 - The arrival from inCommon (Deep Field turning to parchment) reads the one
   time key `incommon.bazi.handoff` that inCommon leaves in sessionStorage
-  (`index.html`, `src/lib/arrival.ts`). `?arrive=1` replays it, and
-  `?brand=1` replays the hall door's branding.
+  (`index.html`, `src/lib/arrival.ts`). `?arrive=1` replays it.
+  The Gate keeps its title and both doors visible throughout the reveal.

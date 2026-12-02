@@ -1,3 +1,4 @@
+import { runArrival } from "@/lib/arrival";
 import { ReturnLink } from "./return";
 import { Link, NavLink } from "react-router";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -182,15 +183,16 @@ function Lintel({ paper }: { paper: boolean }) {
  * house requires: beneath it the plaque folds into the lintel, above it the
  * plaque hangs at the right edge as it would on a wooden hall.
  */
-export function Shell({ children, paper = false }: { children: ReactNode; paper?: boolean }) {
+export function Shell({ children, paper = false, plaque = true }: { children: ReactNode; paper?: boolean; plaque?: boolean }) {
   const zh = useZh();
   useLangAttr();
+  useEffect(runArrival, []);
   return (
     <div className="min-h-[100dvh] [overflow-wrap:anywhere]" style={{ background: "transparent", color: "var(--tx)" }}>
       <Lintel paper={paper} />
 
       {/* 牌匾 The name plaque, hanging at the right edge above 820px */}
-      <div
+      {plaque && <div
         aria-hidden
         className="fixed right-0 top-1/3 z-30 hidden min-[820px]:flex vertical-rl items-center border px-2 py-6"
         style={{
@@ -202,7 +204,7 @@ export function Shell({ children, paper = false }: { children: ReactNode; paper?
         }}
       >
         <span className={zh ? "font-han text-[20px] font-bold" : "font-gloss text-[14px] font-semibold uppercase"}>{zh ? "八字書院" : "The Eight Characters Academy"}</span>
-      </div>
+      </div>}
 
       <main className="mx-auto w-full max-w-6xl px-5 min-[820px]:px-10">{children}</main>
 

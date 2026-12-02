@@ -1,3 +1,4 @@
+import { academyRelease } from "./tools/release"
 import { academyRpc } from "./server/almanac-http"
 import path from "path"
 const __dirname = import.meta.dirname
@@ -9,7 +10,7 @@ import { defineConfig } from "vite"
 // the same sign in. It has no server. Every asset and route carries the base.
 export default defineConfig({
   base: "/bazi/",
-  plugins: [react(), academyRpc()],
+  plugins: [react(), academyRpc(), academyRelease()],
   server: {
     port: 3000,
   },
