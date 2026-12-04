@@ -2,6 +2,7 @@ import { ViewMode } from "./view-mode";
 import { useState } from "react";
 import type { FourPillars, Phase } from "@contracts/bazi";
 import { BRANCHES, PHASES, STEMS, tenGodOf, natalPairs, describePair, starWitnesses, pairName } from "@contracts/bazi";
+import { naYinOf } from "@/lib/na-yin";
 import { pillarViews } from "@/lib/reading";
 import { BRANCH_LINE, GOD_LINE, STEM_LINE } from "@/content/sign-lines";
 import { SEASON_STATES, natalSigns, seasonState, type Sign } from "@/lib/meet";
@@ -53,6 +54,8 @@ export function PillarChart({
 
   const selected = views.find((v) => v.key === open) ?? null;
 
+  const selectedImage = selected && naYinOf(selected.stem.index, selected.branch.index);
+
   /* One character of a pillar: dimmed when another phase is picked, ringed when a meeting points at it. */
   const charStyle = (key: string, layer: "stem" | "branch", p: Phase) => ({
     opacity: phase && phase !== p ? 0.28 : 1,
@@ -62,6 +65,7 @@ export function PillarChart({
 
   const natal = natalPairs(pillars);
   const column = (key: string, english: string, hanzi: string, stemIx: number, branchIx: number, isDay: boolean) => {
+    const image = naYinOf(stemIx, branchIx);
     const stem = STEMS[stemIx];
     const branch = BRANCHES[branchIx];
     const stemState = SEASON_STATES[seasonState(pillars.monthBranch, stem.phase)];
@@ -97,6 +101,7 @@ export function PillarChart({
           <span className="font-gloss mt-1 text-center text-[11px] leading-snug" style={{ color: subColor }}>
             {branch.animal} · {PHASES[branch.phase].english}
           </span>
+          {image && <span className="font-gloss mt-1 text-center text-[11px]">Na Yin · {image[0]}</span>}
           {prefs.gods ? (
             <span data-row="gods" className="font-gloss mt-3 text-center text-[11.5px] leading-snug" style={{ color: "var(--gilt)" }}>
               {god ? god.english : "Day Master"}
@@ -143,6 +148,7 @@ export function PillarChart({
         <span className="font-han mt-1 text-center text-[11px]" style={{ color: subColor }}>
           {branch.animalHanzi} · {PHASES[branch.phase].hanzi}
         </span>
+        {image && <span className="font-han mt-1 text-center text-[11px]">納音 · {image[1]}</span>}
         {prefs.gods ? (
           <span data-row="gods" className="font-han mt-3 text-[13px]" style={{ color: "var(--gilt)" }}>{god ? god.hanzi : "日主"}</span>
         ) : null}
@@ -188,6 +194,7 @@ export function PillarChart({
       >
         {views.map((v) => {
           const active = open === v.key;
+          const image = naYinOf(v.stem.index, v.branch.index);
           const body = column(v.key, v.english.replace(" Pillar", ""), v.hanzi, v.stem.index, v.branch.index, v.key === "day");
           const style = {
             borderColor: active ? "var(--gilt)" : line,
@@ -199,7 +206,7 @@ export function PillarChart({
               key={v.key}
               type="button"
               aria-expanded={active}
-              aria-label={zh ? `${v.hanzi} ${v.stem.hanzi}${v.branch.hanzi} ${v.branch.animalHanzi}` : `${v.english}: ${v.stem.english} ${v.branch.english}, ${v.branch.animal}`}
+              aria-label={zh ? `${v.hanzi} ${v.stem.hanzi}${v.branch.hanzi} ${v.branch.animalHanzi} ${image?.[1] ?? ""}` : `${v.english}: ${v.stem.english} ${v.branch.english}, ${v.branch.animal}, Na Yin ${image?.[0] ?? ""}`}
               onClick={() => setOpen(active ? null : v.key)}
               className={baseCls}
               style={style}
@@ -282,6 +289,7 @@ export function PillarChart({
         >
           <p className="text-[13px] tracking-[0.25em] text-[var(--gilt)]">{selected.hanzi}</p>
           <p className="mt-2 text-[15px]" style={{ color: subColor }}>其所主：{selected.domainZh}。</p>
+          {selectedImage && <p className="mt-2">納音 · {selectedImage[1]}</p>}
           <p className="mt-3">
             <span style={{ color: subColor }}>天干</span> <span className="font-bold">{selected.stem.hanzi}</span>{" "}
             {YINYANG_ZH[selected.stem.yinyang]}{PHASES[selected.stem.phase].hanzi}，{selected.stem.qualityZh}
@@ -306,6 +314,7 @@ export function PillarChart({
           aria-label={`Reading of the ${selected.english}`}
         >
           <p className="font-gloss text-[12px] uppercase tracking-[0.22em] text-[var(--gilt)]">{selected.english}</p>
+          {selectedImage && <p className="font-gloss mt-2">Na Yin image · {selectedImage[0]}</p>}
           <p className="font-gloss mt-4 text-[15px] leading-relaxed" style={{ color: inkColor }}>
             <span className="font-semibold"><SignWord en={selected.stem.english} han={selected.stem.hanzi} /></span> stands above: {selected.stem.quality}. Beneath it,{" "}
             <span className="font-semibold"><SignWord en={selected.branch.english} han={selected.branch.hanzi} /></span>, the {selected.branch.animal}: {selected.branch.quality}.
