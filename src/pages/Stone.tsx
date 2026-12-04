@@ -1,4 +1,4 @@
-import { Shell, Seal, Rule, GhostButton } from "@/components/academy/chrome";
+import { Shell, Seal, GhostButton } from "@/components/academy/chrome";
 import { MirrorReading } from "@/components/academy/mirror";
 import { api } from "@/providers/data";
 import type { FourPillars } from "@contracts/bazi";
@@ -79,7 +79,6 @@ export default function Stone() {
           </div>
         )}
       </section>
-      <Rule dark className="mb-16" />
     </Shell>
   );
 }

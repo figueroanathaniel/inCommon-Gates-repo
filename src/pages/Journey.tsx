@@ -82,12 +82,10 @@ export default function Journey() {
   const picks: Pick[] = useMemo(() => {
     const out: Pick[] = [];
     for (const c of charts.data ?? []) {
+      if (!c.pillars) continue;
       out.push({
         key: `c${c.id}`, label: c.label,
-        pillars: {
-          yearStem: c.yearStem, yearBranch: c.yearBranch, monthStem: c.monthStem, monthBranch: c.monthBranch,
-          dayStem: c.dayStem, dayBranch: c.dayBranch, hourStem: c.hourStem, hourBranch: c.hourBranch,
-        },
+        pillars: c.pillars,
         luckStem: c.luck && c.luck.current !== null ? c.luck.decades[c.luck.current]?.stem ?? null : null,
       });
     }
@@ -591,7 +589,7 @@ function Play({ pick, chapter, onChapter, onLeave, onLost }: { pick: Pick; chapt
                 <button type="button" className={btn + " font-han cursor-default"} style={chip} aria-disabled="true" aria-label="Chinese, coming soon" data-lang-soon><span lang="zh-Hant">中文 · {ZH_SOON}</span></button>
               )}
               <button type="button" className={btn} style={{ ...chip, borderColor: soundOn ? GOLD : "rgba(244,236,216,.28)" }} aria-pressed={soundOn} onClick={toggleSound}>{t("Sound", "聲音")}</button>
-              <a href={HELP} className={btn} style={{ background: "var(--safety)", color: "#141418", fontWeight: 700 }}>{t("Get Help", "尋求協助")}</a>
+              <a href={HELP} className={btn} style={{ ...chip, borderColor: GOLD, fontWeight: 700 }}>{t("Get Help", "尋求協助")}</a>
               <button type="button" className={btn} style={chip} onClick={onLeave}>{t("Leave the road", "離開這條路")}</button>
             </div>
           </div>

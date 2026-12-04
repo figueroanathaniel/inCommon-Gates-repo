@@ -12,7 +12,6 @@ import {
 } from "@/lib/reading";
 import { PillarChart } from "./pillars";
 import type { Sign } from "@/lib/meet";
-import { Rule } from "./chrome";
 import { useZh } from "@/lib/lang";
 import { useState } from "react";
 import { closingAsk, takeAskTurn } from "@/content/sign-lines";
@@ -88,14 +87,11 @@ export function MirrorReading({
         </p>
       ) : null}
       {!compact ? (
-        <>
-          <Rule dark className="mx-auto mt-14 max-w-2xl" />
-          <p className={font + " mx-auto mt-8 max-w-2xl text-center text-[15px] leading-relaxed"} style={{ color: "rgba(var(--txr),.7)" }}>
-            {zh
-              ? "讀盤至此而止，傳統自知其所轄之界。地已名，季已名，朝已名。一生如何用之，屬於那一生。"
-              : say(RESTS, {}, dm.yinyang, askTurn, 2)}
-          </p>
-        </>
+        <p className={font + " mx-auto mt-8 max-w-2xl text-center text-[15px] leading-relaxed"} style={{ color: "rgba(var(--txr),.7)" }}>
+          {zh
+            ? "讀盤至此而止，傳統自知其所轄之界。地已名，季已名，朝已名。一生如何用之，屬於那一生。"
+            : say(RESTS, {}, dm.yinyang, askTurn, 2)}
+        </p>
       ) : null}
     </div>
   );

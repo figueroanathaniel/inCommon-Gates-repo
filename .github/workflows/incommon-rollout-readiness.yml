@@ -1,0 +1,84 @@
+name: inCommon rollout readiness
+on:
+  workflow_dispatch:
+    inputs:
+      host_ref:
+        description: Parent branch or commit (defaults to its default branch)
+        type: string
+      current_ref:
+        description: Optional paired Current branch or commit
+        type: string
+  repository_dispatch:
+    types: [incommon-host-updated]
+  schedule:
+    - cron: '37 7 * * 1'
+  workflow_call:
+    inputs:
+      academy_ref:
+        description: Academy commit to test from the calling repository
+        type: string
+        required: true
+      host_ref:
+        type: string
+      current_ref:
+        type: string
+      verify_vendor:
+        description: Rebuild the Academy and require both host copies to match byte for byte
+        type: boolean
+        default: false
+    secrets:
+      INCOMMON_HOST_READ_TOKEN:
+        required: false
+permissions:
+  contents: read
+jobs:
+  access:
+    if: github.repository != 'figueroanathaniel/inCommon-Gates-repo' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      available: ${{ steps.access.outputs.available }}
+    steps:
+      - id: access
+        env:
+          GH_TOKEN: ${{ secrets.INCOMMON_HOST_READ_TOKEN || github.token }}
+        run: |
+          if gh api --silent repos/figueroanathaniel/inCommon-repo/commits/HEAD; then
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'available=false' >> "$GITHUB_OUTPUT"
+            echo 'Live host check skipped. Parent contents read access is required.' >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then exit 1; fi
+          fi
+  integration:
+    needs: access
+    if: needs.access.outputs.available == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: figueroanathaniel/inCommon-Gates-repo
+          ref: ${{ inputs.academy_ref || github.sha }}
+          persist-credentials: false
+      - name: Check upstream workflow drift, the host mount and pending migrations
+        env:
+          GH_TOKEN: ${{ secrets.INCOMMON_HOST_READ_TOKEN || github.token }}
+          HOST_REF: ${{ inputs.host_ref || github.event.client_payload.host_ref }}
+          CURRENT_REF: ${{ inputs.current_ref || github.event.client_payload.current_ref || vars.INCOMMON_CURRENT_REF }}
+        run: |
+          set -o pipefail
+          python3 tools/ci/host.py "$RUNNER_TEMP/current" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: ./.github/actions/setup
+      - name: Exercise the host Current grid and ledger when present
+        if: success()
+        run: |
+          if [[ -f "$RUNNER_TEMP/current/arena-grid.js" ]]; then
+            ./node_modules/.bin/esbuild contracts/bazi.ts --bundle --platform=node --outfile="$RUNNER_TEMP/academy.cjs"
+            node tools/ci/current.cjs "$RUNNER_TEMP/academy.cjs" "$RUNNER_TEMP/current"
+          fi
+      - name: Rebuild the pinned Academy and compare both vendored trees
+        if: inputs.verify_vendor
+        run: |
+          npm run build
+          python3 tools/ci/verify-vendor.py dist "$RUNNER_TEMP/current/vendor-trees.json"

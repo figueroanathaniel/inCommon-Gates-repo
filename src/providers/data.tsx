@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import { LESSONS } from "@contracts/bazi";
-import { castPillars, isZone, luckOf } from "@/lib/cast";
+import { isZone } from "@/lib/cast";
+import type { BirthClock } from "@/lib/birth-clock";
+import { birthWindows, consensus } from "@/lib/birth-reading";
+import { chartView, type ChartRow } from "@/lib/chart-record";
 import { cloud, currentReader, type Reader } from "@/lib/cloud";
 import { stoneChart } from "@/lib/stone";
 import { dropTeacherRecord } from "@/lib/teacher";
@@ -25,16 +28,6 @@ const PROGRESS_KEY = "incommon.bazi.progress.v1";
 export const MAX_CHARTS = 24;
 
 export type Who = (Reader & { guest: false }) | { id: "guest"; name: "Guest"; email: null; guest: true };
-
-export interface ChartRow {
-  id: number;
-  label: string;
-  birthYear: number; birthMonth: number; birthDay: number; birthHour: number; birthMinute: number;
-  birthZone: string; birthSex: "m" | "f" | null;
-  yearStem: number; yearBranch: number; monthStem: number; monthBranch: number;
-  dayStem: number; dayBranch: number; hourStem: number; hourBranch: number;
-  createdAt: string;
-}
 
 const read = <T,>(k: string, fallback: T): T => {
   try {
@@ -67,12 +60,16 @@ type Db = Record<string, unknown>;
 const fromDb = (r: Db): ChartRow => ({
   id: Number(r.id), label: String(r.label),
   birthYear: r.birth_year as number, birthMonth: r.birth_month as number, birthDay: r.birth_day as number,
-  birthHour: r.birth_hour as number, birthMinute: r.birth_minute as number,
+  birthHour: r.birth_hour as number | null, birthMinute: r.birth_minute as number | null,
+  clock: r.birth_clock_kind === "unknown" ? { kind: "unknown" }
+    : r.birth_clock_kind === "range" ? { kind: "range", start: Number(r.birth_start_minute), end: Number(r.birth_end_minute) }
+    : r.birth_clock_kind === "exact" ? { kind: "exact", minute: Number(r.birth_hour) * 60 + Number(r.birth_minute), offset: Number(r.birth_utc_offset_seconds) }
+    : null,
   birthZone: r.birth_zone as string, birthSex: (r.birth_sex as "m" | "f" | null) ?? null,
-  yearStem: r.year_stem as number, yearBranch: r.year_branch as number,
-  monthStem: r.month_stem as number, monthBranch: r.month_branch as number,
-  dayStem: r.day_stem as number, dayBranch: r.day_branch as number,
-  hourStem: r.hour_stem as number, hourBranch: r.hour_branch as number,
+  yearStem: r.year_stem as number | null, yearBranch: r.year_branch as number | null,
+  monthStem: r.month_stem as number | null, monthBranch: r.month_branch as number | null,
+  dayStem: r.day_stem as number | null, dayBranch: r.day_branch as number | null,
+  hourStem: r.hour_stem as number | null, hourBranch: r.hour_branch as number | null,
   createdAt: String(r.created_at),
 });
 
@@ -81,7 +78,7 @@ const refused = (e: { message?: string } | null) => {
 };
 
 export interface BirthInput {
-  label: string; year: number; month: number; day: number; hour: number; minute: number;
+  label: string; year: number; month: number; day: number; clock: BirthClock;
   zone: string; sex?: "m" | "f" | null;
 }
 
@@ -91,9 +88,7 @@ function checked(input: BirthInput) {
     label.length > 0 &&
     Number.isInteger(input.year) && input.year >= 1900 && input.year <= 2100 &&
     Number.isInteger(input.month) && input.month >= 1 && input.month <= 12 &&
-    Number.isInteger(input.day) && input.day >= 1 && input.day <= 31 &&
-    Number.isInteger(input.hour) && input.hour >= 0 && input.hour <= 23 &&
-    Number.isInteger(input.minute) && input.minute >= 0 && input.minute <= 59;
+    Number.isInteger(input.day) && input.day >= 1 && input.day <= 31;
   if (!ok) throw new Error("That birth does not read as a date and a time the house can cast.");
   if (!isZone(input.zone)) throw new Error("That time zone is not one the house knows.");
   return { ...input, label };
@@ -110,12 +105,15 @@ const store = {
     const input = checked(raw);
     const mine = await store.charts(w);
     if (mine.length >= MAX_CHARTS) throw new Error("The Desk keeps twenty four charts at most.");
-    const p = castPillars(input.year, input.month, input.day, input.hour, input.minute, input.zone);
+    const clock = input.clock;
+    const p = consensus(birthWindows(input.year, input.month, input.day, input.zone, clock));
+    const hour = clock.kind === "exact" ? Math.floor(clock.minute / 60) : null;
+    const minute = clock.kind === "exact" ? clock.minute % 60 : null;
     if (w.guest) {
       const id = mine.reduce((m, c) => Math.max(m, c.id), 0) + 1;
       write(CHARTS_KEY, [...mine, {
         id, label: input.label,
-        birthYear: input.year, birthMonth: input.month, birthDay: input.day, birthHour: input.hour, birthMinute: input.minute,
+        birthYear: input.year, birthMonth: input.month, birthDay: input.day, birthHour: hour, birthMinute: minute, clock,
         birthZone: input.zone, birthSex: input.sex ?? null, ...p, createdAt: new Date().toISOString(),
       } satisfies ChartRow]);
       return;
@@ -123,7 +121,10 @@ const store = {
     const { error } = await cloud().from("bazi_charts").insert({
       label: input.label,
       birth_year: input.year, birth_month: input.month, birth_day: input.day,
-      birth_hour: input.hour, birth_minute: input.minute, birth_zone: input.zone, birth_sex: input.sex ?? null,
+      birth_clock_kind: clock.kind, birth_hour: hour, birth_minute: minute,
+      birth_start_minute: clock.kind === "range" ? clock.start : null,
+      birth_end_minute: clock.kind === "range" ? clock.end : null,
+      birth_utc_offset_seconds: clock.kind === "exact" ? clock.offset : null, birth_zone: input.zone, birth_sex: input.sex ?? null,
       year_stem: p.yearStem, year_branch: p.yearBranch, month_stem: p.monthStem, month_branch: p.monthBranch,
       day_stem: p.dayStem, day_branch: p.dayBranch, hour_stem: p.hourStem, hour_branch: p.hourBranch,
     });
@@ -302,7 +303,7 @@ export const api = {
       const w = useNeedWho();
       return useQuery({
         queryKey: ["bazi", "charts", w?.id],
-        queryFn: async () => (await store.charts(w!)).map((r) => ({ ...r, luck: luckOf(r) })),
+        queryFn: async () => (await store.charts(w!)).map(chartView),
         enabled: !!w && (o?.enabled ?? true),
       });
     },
@@ -315,7 +316,7 @@ export const api = {
         queryKey: ["bazi", "shares", w?.id],
         queryFn: async () => {
           const s = await shares.all(w!);
-          return { ...s, held: s.held.map((h) => ({ ...h, chart: { ...h.chart, luck: luckOf(h.chart) } })) };
+          return { ...s, held: s.held.map((h) => ({ ...h, chart: chartView(h.chart) })) };
         },
         enabled: !!w && (o?.enabled ?? true),
       });

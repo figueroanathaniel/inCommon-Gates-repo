@@ -1,0 +1,37 @@
+name: Track CI failures and pull conflicts
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '19 */6 * * *'
+  workflow_run:
+    workflows: [Gates, inCommon rollout readiness]
+    types: [completed]
+    branches: [main]
+  # Handles PRs that cannot trigger ordinary pull_request CI due to conflicts.
+  # Only default-branch code runs. The script reads PR metadata through the API.
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, closed]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  issues: write
+concurrency:
+  group: academy-recovery-issue
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push' || github.event.workflow_run.name == 'inCommon rollout readiness')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Reconcile the single recovery issue from current GitHub metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python3 tools/ci/triage.py --apply

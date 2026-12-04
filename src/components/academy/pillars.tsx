@@ -1,12 +1,12 @@
+import { ViewMode } from "./view-mode";
 import { useState } from "react";
 import type { FourPillars, Phase } from "@contracts/bazi";
-import { BRANCHES, PHASES, STEMS, tenGodOf } from "@contracts/bazi";
+import { BRANCHES, PHASES, STEMS, tenGodOf, natalPairs, describePair, starWitnesses, pairName } from "@contracts/bazi";
 import { naYinOf } from "@/lib/na-yin";
 import { pillarViews } from "@/lib/reading";
 import { BRANCH_LINE, GOD_LINE, STEM_LINE } from "@/content/sign-lines";
 import { SEASON_STATES, natalSigns, seasonState, type Sign } from "@/lib/meet";
 import { setChartPrefs, useChartPrefs } from "@/lib/prefs";
-import { Rule } from "./chrome";
 import { Meetings } from "./meetings";
 import { litKey } from "@/lib/meet";
 import { YINYANG_ZH, useZh } from "@/lib/lang";
@@ -17,8 +17,7 @@ const PHASE_ORDER: Phase[] = ["wood", "fire", "earth", "metal", "water"];
 /**
  * The chart, set in the old manner: four pillars in vertical writing,
  * the year at the right hand and the hour at the left, stem above branch.
- * The 44px floor does not bind inside [data-chart], but these columns
- * stand well above it regardless.
+ * Each pillar remains a readable tap target as the incoming columns wrap.
  *
  * A decade and a year may be laid beside the four (`incoming`), at the left
  * hand past the hour. Under the chart the reader may call up the hidden
@@ -64,6 +63,7 @@ export function PillarChart({
     transition: "opacity .2s, color .2s",
   });
 
+  const natal = natalPairs(pillars);
   const column = (key: string, english: string, hanzi: string, stemIx: number, branchIx: number, isDay: boolean) => {
     const image = naYinOf(stemIx, branchIx);
     const stem = STEMS[stemIx];
@@ -71,6 +71,12 @@ export function PillarChart({
     const stemState = SEASON_STATES[seasonState(pillars.monthBranch, stem.phase)];
     const branchState = SEASON_STATES[seasonState(pillars.monthBranch, branch.phase)];
     const god = isDay ? null : tenGodOf(day, stem);
+    const pair = pairName(stemIx, branchIx);
+    const description = prefs.mode === "practitioner" ? describePair(natal.day,pair) : null;
+    const detail = description && <span className="mt-2 text-center text-xs">
+      <span className="block" title={description.source}>{description.stage}</span>
+      {starWitnesses(natal,pair).map(s=><span className="block" key={s.name+s.basis} title={s.basis+" · "+s.source}>{s.name}</span>)}
+    </span>;
     if (!zh) {
       return (
         <>
@@ -107,6 +113,7 @@ export function PillarChart({
               <span className="block">{PHASES[branch.phase].english} {branchState.english}</span>
             </span>
           ) : null}
+          {detail}
           {prefs.hidden ? (
             <span data-row="hidden" className="mt-3 flex flex-col items-center gap-[2px]" aria-label={`Hidden stems: ${branch.hiddenStems.map((h) => STEMS[h].english).join(", ")}`}>
               {branch.hiddenStems.map((h) => {
@@ -151,6 +158,7 @@ export function PillarChart({
             <span className="block">{PHASES[branch.phase].hanzi}{branchState.hanzi}</span>
           </span>
         ) : null}
+        {detail}
         {prefs.hidden ? (
           <span data-row="hidden" className="mt-3 flex flex-col items-center gap-[2px]" aria-label={`藏干 ${branch.hiddenStems.map((h) => STEMS[h].hanzi).join("")}`}>
             {branch.hiddenStems.map((h) => {
@@ -174,13 +182,13 @@ export function PillarChart({
     { key: "season", hanzi: "旺相休囚死", english: "Season" },
   ];
   const baseCls =
-    "flex min-w-0 flex-1 flex-col items-center border-y px-1 py-5 transition-colors duration-200 " + (wide ? "min-[820px]:min-w-[92px]" : "min-[820px]:min-w-[110px]");
+    "flex min-h-[44px] min-w-[44px] flex-col items-center border-y px-1 py-5 transition-colors duration-200";
 
   return (
     <div data-chart="pillars" className="w-full">
       <div
         dir="rtl"
-        className={"mx-auto flex w-full items-stretch justify-center " + (wide ? "max-w-3xl gap-1 min-[820px]:gap-3" : "max-w-2xl gap-2 min-[820px]:gap-4")}
+        className={"mx-auto grid w-full items-stretch " + (wide ? "max-w-3xl grid-cols-3 gap-1 min-[820px]:grid-flow-col min-[820px]:grid-cols-none min-[820px]:auto-cols-fr min-[820px]:gap-3" : "max-w-2xl grid-cols-4 gap-2 min-[820px]:gap-4")}
         role="group"
         aria-label={zh ? (wide ? "四柱，右起年柱，左至時柱，其左為大運流年" : "四柱，右起年柱，左至時柱") : wide ? "The four pillars, year at the right, hour at the left, with what is laid beside them past the hour" : "The four pillars, year at the right, hour at the left"}
       >
@@ -211,11 +219,11 @@ export function PillarChart({
             </div>
           );
         })}
-        {incoming.map((s, i) => (
+        {incoming.map((s) => (
           <div
             key={s.key}
             data-incoming={s.key}
-            className={baseCls + (i === 0 ? " ms-2 min-[820px]:ms-4" : "")}
+            className={baseCls}
             style={{ borderColor: "var(--gilt)", borderStyle: "dashed", background: "rgba(var(--ac2r),.06)" }}
             aria-label={zh ? `${s.hanzi} ${STEMS[s.stem].hanzi}${BRANCHES[s.branch].hanzi} ${BRANCHES[s.branch].animalHanzi}` : `${s.english}: ${STEMS[s.stem].english} ${BRANCHES[s.branch].english}, ${BRANCHES[s.branch].animal}`}
           >
@@ -232,6 +240,7 @@ export function PillarChart({
       {interactive ? (
         <div data-chart-tools className="mx-auto mt-6 flex w-full max-w-2xl flex-col gap-3">
           <div className="flex flex-wrap justify-center gap-2">
+            <ViewMode />
             {switches.map((w) => {
               const on = prefs[w.key];
               return (
@@ -313,7 +322,6 @@ export function PillarChart({
           <p className="font-gloss mt-3 text-[15px] leading-relaxed" style={{ color: inkColor }} data-sign-lines>
             {STEM_LINE[selected.stem.hanzi]} {BRANCH_LINE[selected.branch.hanzi]}
           </p>
-          <Rule dark={dark} className="my-4" />
           <p className="font-gloss text-[14px] leading-relaxed" style={{ color: subColor }}>
             This is the {selected.english.toLowerCase()}. Its ground is {selected.domain}.
             {selected.god ? (

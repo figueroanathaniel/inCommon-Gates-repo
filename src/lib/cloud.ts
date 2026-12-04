@@ -1,3 +1,4 @@
+import { PROJECT_URL, ANON_KEY } from "./cloud-project";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 
 /*
@@ -16,9 +17,7 @@ import { createClient, type Session, type SupabaseClient } from "@supabase/supab
   The anon key is public by design; row level security is the wall.
 */
 
-export const PROJECT_URL = "https://lkzcybzhjjxdqetwwdrx.supabase.co";
-const ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxremN5Ynpoamp4ZHFldHd3ZHJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk4NTYwMDcsImV4cCI6MjEwNTQzMjAwN30.jgsqfpPmbd2SM23R-E7KuRg3eWxsgvIhISBkhYC0mtM";
+export { PROJECT_URL } from "./cloud-project";
 const EPHEMERAL_KEY = "incommon.signin.ephemeral";
 const LIVE_COOKIE = "incommon_signin_live";
 

@@ -1,0 +1,32 @@
+name: Review merged branches
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 8 * * 1'
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: List merged topic branches without open pulls
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.repo.full_name == .base.repo.full_name) | .head.ref' > "$RUNNER_TEMP/open"
+          {
+            echo '### Branches merged into the default branch'
+            git for-each-ref --merged "origin/$BASE" --format='%(refname:lstrip=3)' refs/remotes/origin |
+            while IFS= read -r branch; do
+              case "$branch" in HEAD|"$BASE"|main|staging|release/*) continue ;; esac
+              if ! grep -Fxq -- "$branch" "$RUNNER_TEMP/open"; then printf '    %s\n' "$branch"; fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

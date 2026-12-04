@@ -86,8 +86,8 @@ export function Meetings({ signs, onLit }: { signs: Sign[]; onLit?: (keys: strin
           ))}
         </ul>
       ) : (
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full border-collapse text-center" aria-label={zh ? "合沖刑害表" : "The meetings, sign against sign"}>
+        <div className="mt-4 min-w-0">
+          <table className="w-full table-fixed border-collapse text-center" aria-label={zh ? "合沖刑害表" : "The meetings, sign against sign"}>
             <thead>
               <tr>
                 <td />
@@ -112,14 +112,14 @@ export function Meetings({ signs, onLit }: { signs: Sign[]; onLit?: (keys: strin
                     return (
                       <td
                         key={c.key}
-                        className="h-[52px] min-w-[52px] border align-middle"
+                        className="h-[52px] border align-middle"
                         style={{ borderColor: line, background: ci <= ri ? "rgba(var(--txr),.04)" : "transparent" }}
                         aria-label={ci > ri ? (zh ? `${r.hanzi}${c.hanzi} ${text || "無"}` : `${r.english} and ${c.english}: ${text || "none"}`) : undefined}
                         onMouseEnter={() => onLit?.(here.flatMap((t) => t.members.map((m) => litKey(m.sign, t.layer))))}
                         onMouseLeave={() => onLit?.([])}
                       >
                         {here.map((t, k) => (
-                          <span key={k} className={(zh ? "font-han text-[15px] font-bold" : "font-gloss block text-[10.5px] font-semibold") + " mx-[2px] inline-block"} style={{ color: t.layer === "stem" ? ink : "var(--gilt)" }} title={label(t)}>
+                          <span key={k} className={(zh ? "font-han text-[15px] font-bold" : "font-gloss block text-[10.5px] font-semibold") + " max-w-full inline-block"} style={{ color: t.layer === "stem" ? ink : "var(--gilt)" }} title={label(t)}>
                             {zh ? TIE_NAMES[t.kind].hanzi : SHORT[t.kind]}
                           </span>
                         ))}

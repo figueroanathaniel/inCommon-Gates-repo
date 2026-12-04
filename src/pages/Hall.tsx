@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { LESSONS } from "@contracts/bazi";
-import { Shell, Seal, Rule } from "@/components/academy/chrome";
+import { Shell, Seal } from "@/components/academy/chrome";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/providers/data";
 import { numZh, useT, useZh } from "@/lib/lang";
@@ -77,7 +77,6 @@ export default function Hall() {
         })}
       </ol>
 
-      <Rule className="mb-20" />
     </Shell>
   );
 }

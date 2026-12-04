@@ -23,7 +23,7 @@ export function zoneOptions(): ZoneOption[] {
   let ids: string[] = FALLBACK;
   try {
     const sv = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf;
-    if (sv) ids = sv("timeZone");
+    if (sv) ids = [...new Set([...sv("timeZone"), "UTC"])];
   } catch {
     /* an older browser keeps the short list */
   }
