@@ -1,4 +1,5 @@
 import { BRANCHES, PILLAR_LABELS, STEMS, type FourPillars } from "@contracts/bazi";
+import { naYinOf } from "@/lib/na-yin";
 import { clockText, offsetText } from "@/lib/birth-clock";
 import type { ChartView } from "@/lib/chart-record";
 import { useT, useZh } from "@/lib/lang";
@@ -28,7 +29,11 @@ export function BirthEvidence({ chart }: { chart: ChartView }) {
     {legacy === "gap" && <p>{t("The saved local time did not occur. Check the date and time and cast again.", "當地並無所存時刻，請核對日期時間後重新排盤。")}</p>}
     {!!windows.length && <>
       <dl className="grid gap-2">{PILLAR_LABELS.map(({key, english, hanzi}) => {
-        const choices = [...new Set(windows.map(w => sign(w.pillars, key)))];
+        const choices = [...new Set(windows.map(({pillars}) => {
+          const name = sign(pillars, key);
+          const image = naYinOf(pillars[`${key}Stem`], pillars[`${key}Branch`]);
+          return image ? name + (zh ? " · 納音 " + image[1] : " · Na Yin " + image[0]) : name;
+        }))];
         return <div key={key}><dt className="font-semibold">{zh ? hanzi : english}</dt><dd>{choices.join(t(" or ", " 或 "))}</dd></div>;
       })}</dl>
       {dm && <p>{zh ? `日主為${dm.hanzi}，屬${dm.yinyang === "yang" ? "陽" : "陰"}。其象為${dm.qualityZh}。` :
