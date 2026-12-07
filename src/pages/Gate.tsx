@@ -54,7 +54,7 @@ export default function Gate() {
             en: "The Eight Characters", zhName: "八字",
             text: "Four pillars of year, month, day and hour, read through the five phases. Nine scrolls in their order.",
             zhText: "年月日時四柱，以五行讀之。九卷依序。",
-            go: "Enter the hall", zhGo: "入廳",
+            go: "Walk to the Hall of Scrolls", zhGo: "往講堂",
           },
           {
             to: "/ziwei", seal: "紫", house: "ziwei",

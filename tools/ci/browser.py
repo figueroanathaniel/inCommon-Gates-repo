@@ -69,7 +69,7 @@ def check_entrance(browser):
     finally:
         page.close()
 
-routes = ("register", "", "hall", "desk", "stone", "?room=almanac")
+routes = ("register", "", "hall", "desk", "stone", "ziwei", "?room=almanac")
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     page = browser.new_page(reduced_motion="reduce")
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
             if width == 390:
                 menu = header.get_by_role("button", name="Rooms")
                 menu.click()
-                expect(header.get_by_role("navigation").get_by_role("link")).to_have_count(6)
+                expect(header.get_by_role("navigation").get_by_role("link")).to_have_count(7)
                 header.get_by_role("link", name="Register", exact=True).click()
                 expect(page.get_by_role("heading", name="The Register")).to_be_visible()
                 expect(menu).to_have_attribute("aria-expanded", "false")
