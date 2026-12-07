@@ -48,6 +48,15 @@ Academy's own page:
   (`incommon.bazi.*`). They do not move to an account later.
 - `migrations/` holds the Supabase migrations for those tables. They move
   into inCommon's `server/migrations/` and are applied there.
+- Zi Wei Dou Shu (紫微斗數) is the neighbouring house at `/bazi/ziwei`: its
+  own lintel, rooms and violet accent (`data-house="ziwei"`), reached from the
+  Gate's two doors and the BaZi lintel, and reading the same Desk charts. The
+  board is cast in the browser by iztro (MIT, `src/lib/ziwei.ts`), asked in
+  traditional Chinese and named in English by our own tables. The page and
+  iztro are a lazy chunk, so the BaZi rooms do not load them. A chart kept
+  without a single double hour asks the reader to choose one; the ten year
+  periods are left out without a recorded sex. `src/lib/ziwei.test.ts` holds
+  a board worked by hand from the published placement rules.
 - The arrival from inCommon (Deep Field turning to parchment) reads the one
   time key `incommon.bazi.handoff` that inCommon leaves in sessionStorage
   (`index.html`, `src/lib/arrival.ts`). `?arrive=1` replays it.

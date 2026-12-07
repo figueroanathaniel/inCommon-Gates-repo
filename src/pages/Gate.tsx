@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Shell, GhostButton } from "@/components/academy/chrome";
+import { Shell, GhostButton, Seal } from "@/components/academy/chrome";
 import { api } from "@/providers/data";
 import { GateGrove } from "@/components/academy/gate-grove";
 import { BrandDoor } from "@/components/academy/brand";
@@ -44,6 +44,38 @@ export default function Gate() {
         </div>
       </section>
 
+      {/* Two arts on one mountain: separate houses, neighbours across the courtyard. */}
+      <section aria-label={t("Two houses on the mountain", "山上二院")} data-neighbours
+        className="grid gap-px border min-[820px]:grid-cols-2"
+        style={{ borderColor: "rgba(var(--ac2r),.45)", background: "rgba(var(--ac2r),.45)" }}>
+        {[
+          {
+            to: "/hall", seal: "書", house: "bazi",
+            en: "The Eight Characters", zhName: "八字",
+            text: "Four pillars of year, month, day and hour, read through the five phases. Nine scrolls in their order.",
+            zhText: "年月日時四柱，以五行讀之。九卷依序。",
+            go: "Enter the hall", zhGo: "入廳",
+          },
+          {
+            to: "/ziwei", seal: "紫", house: "ziwei",
+            en: "Zi Wei Dou Shu", zhName: "紫微斗數",
+            text: "Twelve palaces and fourteen stars, set by the lunar day and the double hour. The same birth, another board.",
+            zhText: "十二宮、十四主星，依農曆日與時辰而定。同一生辰，另一盤。",
+            go: "Cross the courtyard", zhGo: "過庭",
+          },
+        ].map(d => (
+          <Link key={d.to} to={d.to} data-house-door={d.house} data-house={d.house === "ziwei" ? "ziwei" : undefined}
+            className="group flex min-h-[44px] flex-col gap-3 p-6 transition-colors duration-200 hover:bg-[rgba(var(--sfr),1)] min-[820px]:p-10"
+            style={{ background: "rgb(var(--bgr))" }}>
+            <span className="flex items-center gap-3">
+              <Seal char={d.seal} size={36} />
+              <span className={(zh ? "font-han text-[26px] font-bold" : "font-gloss text-[22px] font-semibold") + " text-[var(--tx)]"}>{zh ? d.zhName : d.en}</span>
+            </span>
+            <span className={f + " text-[15px] leading-relaxed text-[rgba(var(--txr),.75)]"}>{zh ? d.zhText : d.text}</span>
+            <span className={f + " mt-auto text-[15px] text-[var(--gilt)] underline underline-offset-4"}>{zh ? d.zhGo : d.go}</span>
+          </Link>
+        ))}
+      </section>
 
       {/* What the house keeps */}
       <section className="grid gap-14 py-20 min-[820px]:grid-cols-3 min-[820px]:gap-10">

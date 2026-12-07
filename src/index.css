@@ -158,3 +158,9 @@ html:not([lang="zh-Hant"]) [data-zh] { display: none; }
 .academy-reference tbody { @apply block min-[820px]:table-row-group; }
 .academy-reference tbody tr { @apply block pb-4 min-[820px]:table-row min-[820px]:pb-0; }
 .academy-reference tbody td { @apply grid grid-cols-[minmax(5rem,1fr)_minmax(0,3fr)] gap-x-2 py-2 min-[820px]:table-cell min-[820px]:py-3; }
+
+/* 紫 The neighbouring house: the same paper, its rules and gilt turned violet. */
+[data-house="ziwei"] {
+  --ac2r: 139, 92, 246;
+  --gilt: #5b3a9e; /* violet words on the paper */
+}

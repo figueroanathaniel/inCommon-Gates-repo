@@ -105,15 +105,29 @@ const NAV = [
   { to: "/stone", hanzi: "鑑", english: "Stone", end: false },
   { to: "/desk", hanzi: "案", english: "Desk", end: false },
   { to: "/register", hanzi: "冊", english: "Register", end: false },
+  { to: "/ziwei", hanzi: "紫微", english: "Zi Wei Dou Shu", end: false },
 ];
 
-function Lintel({ paper }: { paper: boolean }) {
+/** 紫微 The neighbouring house keeps its own rooms; the last one leads back next door. */
+const NAV_ZIWEI = [
+  { to: "/ziwei", hanzi: "盤", english: "Palaces", end: false },
+  { to: "/desk", hanzi: "案", english: "Desk", end: false },
+  { to: "/", hanzi: "八字", english: "BaZi", end: true },
+];
+
+export type House = "bazi" | "ziwei";
+
+function Lintel({ paper, house }: { paper: boolean; house: House }) {
   const zh = useZh();
   const [open, setOpen] = useState(false);
   const bar = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const navId = useId();
-  const returnLabel = zh ? "八字書院，回門" : "The Eight Characters Academy, to the Gate";
+  const ziwei = house === "ziwei";
+  const returnLabel = ziwei
+    ? (zh ? "紫微斗數，回盤" : "Zi Wei Dou Shu, to the palaces")
+    : (zh ? "八字書院，回門" : "The Eight Characters Academy, to the Gate");
+  const nav = ziwei ? NAV_ZIWEI : NAV;
 
   useEffect(() => {
     if (!open) return;
@@ -144,11 +158,11 @@ function Lintel({ paper }: { paper: boolean }) {
       onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       <div className="relative mx-auto flex h-[44px] max-w-6xl items-center gap-1 whitespace-nowrap px-3 min-[820px]:h-14 min-[820px]:gap-2 min-[820px]:px-10">
         <ReturnLink dim="rgba(var(--txr),.75)" />
-        <Link to="/" aria-label={returnLabel} onClick={() => setOpen(false)}
+        <Link to={ziwei ? "/ziwei" : "/"} aria-label={returnLabel} onClick={() => setOpen(false)}
           className="flex min-h-[44px] min-w-[44px] items-center gap-2">
-          <span className="hidden min-[820px]:inline-flex"><Seal char="書" size={28} dark={paper} /></span>
+          <span className="hidden min-[820px]:inline-flex"><Seal char={ziwei ? "紫" : "書"} size={28} dark={paper} /></span>
           <span className="truncate font-gloss text-[13px] font-semibold uppercase tracking-[0.08em]" title={returnLabel}>
-            {zh ? "八字書院" : "Eight Characters Academy"}
+            {ziwei ? (zh ? "紫微斗數" : "Zi Wei Dou Shu") : zh ? "八字書院" : "Eight Characters Academy"}
           </span>
         </Link>
         <button type="button" ref={toggle} aria-controls={navId} aria-expanded={open}
@@ -158,7 +172,7 @@ function Lintel({ paper }: { paper: boolean }) {
         </button>
         <nav id={navId} aria-label={zh ? "書院各室" : "The rooms of the house"}
           className={(open ? "grid" : "hidden") + " absolute inset-x-3 top-full grid-cols-2 border bg-[rgb(var(--bgr))] p-2 shadow-md min-[820px]:static min-[820px]:ml-auto min-[820px]:flex min-[820px]:shrink-0 min-[820px]:items-center min-[820px]:border-0 min-[820px]:bg-transparent min-[820px]:p-0 min-[820px]:shadow-none"}>
-          {NAV.map(n => (
+          {nav.map(n => (
             <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)}
               className={({isActive}) => "flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-gloss text-[13px] hover:text-gilt " +
                 (isActive ? "text-gilt underline underline-offset-4" : "")}>
@@ -183,13 +197,13 @@ function Lintel({ paper }: { paper: boolean }) {
  * house requires: beneath it the plaque folds into the lintel, above it the
  * plaque hangs at the right edge as it would on a wooden hall.
  */
-export function Shell({ children, paper = false, plaque = true }: { children: ReactNode; paper?: boolean; plaque?: boolean }) {
+export function Shell({ children, paper = false, plaque = true, house = "bazi" }: { children: ReactNode; paper?: boolean; plaque?: boolean; house?: House }) {
   const zh = useZh();
   useLangAttr();
   useEffect(runArrival, []);
   return (
-    <div className="min-h-[100dvh] [overflow-wrap:anywhere]" style={{ background: "transparent", color: "var(--tx)" }}>
-      <Lintel paper={paper} />
+    <div data-house={house} className="min-h-[100dvh] [overflow-wrap:anywhere]" style={{ background: "transparent", color: "var(--tx)" }}>
+      <Lintel paper={paper} house={house} />
 
       {/* 牌匾 The name plaque, hanging at the right edge above 820px */}
       {plaque && <div
@@ -203,7 +217,7 @@ export function Shell({ children, paper = false, plaque = true }: { children: Re
           letterSpacing: "0.55em",
         }}
       >
-        <span className={zh ? "font-han text-[20px] font-bold" : "font-gloss text-[14px] font-semibold uppercase"}>{zh ? "八字書院" : "The Eight Characters Academy"}</span>
+        <span className={zh ? "font-han text-[20px] font-bold" : "font-gloss text-[14px] font-semibold uppercase"}>{house === "ziwei" ? (zh ? "紫微斗數" : "Zi Wei Dou Shu") : zh ? "八字書院" : "The Eight Characters Academy"}</span>
       </div>}
 
       <main className="mx-auto w-full max-w-6xl px-5 min-[820px]:px-10">{children}</main>
