@@ -1,6 +1,6 @@
 {
   "repository": "figueroanathaniel/inCommon-repo",
-  "revision": "4ea05479a3068f5608896b0075d358934f3cc33b",
+  "revision": "6c17810baad487f3a60a2b21f7aaf5f77e84e380",
   "files": {
     ".github/dependabot.yml": "9fea0edf8e3cf13e055ac9edc7ed529416921370",
     ".github/workflows/auto-build-bundle.yml": "fb6917f486d937dbb4bfe57d2aa80b07b87e7a78",
@@ -10,7 +10,7 @@
     ".github/workflows/commons-definition-audit.yml": "b18c40831f53ed691ccd8d730dcf9ea88e04d75f",
     ".github/workflows/commons-review-edge.yml": "2ca79c0a0b2108fd5f56f84208266463e4831442",
     ".github/workflows/current-receipts.yml": "c1ec614a363c7b556b009f287651e54e89f2cbfd",
-    ".github/workflows/gates.yml": "5397827ac196c1100f949b482b40fca52cbbbe37",
+    ".github/workflows/gates.yml": "9363c5db9dbb8f81089f4795b6717d37cde9d39a",
     ".github/workflows/incommon-rollout-readiness.yml": "32496cc4ec5d37930a707567d8fbc906443c7f41",
     ".github/workflows/placement-loading.yml": "a31731d98b53c7f3751605956699adbd29cae6b8"
   }
