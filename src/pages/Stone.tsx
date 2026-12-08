@@ -34,7 +34,7 @@ export default function Stone() {
       <section className="py-14 min-[820px]:py-20">
         <div className="mx-auto max-w-2xl text-center">
           <div className="flex justify-center"><Seal char="命" size={48} dark /></div>
-          <h1 className={(zh ? "font-han font-black tracking-[0.12em]" : "font-gloss font-semibold tracking-[0.04em]") + " mt-6 text-[38px] text-[var(--tx)] min-[820px]:text-[46px]"}>{t("Your Nature", "命盤")}</h1>
+          <h1 className={(zh ? "font-han font-black tracking-[0.12em]" : "font-gloss font-semibold tracking-[0.04em]") + " mt-6 text-[38px] text-(--tx) min-[820px]:text-[46px]"}>{t("Your Nature", "命盤")}</h1>
           <p className={f + " mx-auto mt-6 max-w-xl text-[15.5px] leading-relaxed"} style={{ color: "rgba(var(--txr),.7)" }}>
             {t(
               stone.data ? say(STONE_INTRO, {}, STEMS[stone.data.dayStem].yinyang, turn) : sayOpening(STONE_INTRO, {}, turn),
@@ -68,7 +68,7 @@ export default function Stone() {
           <div className="mx-auto mt-14 max-w-2xl">
             <div className="border px-8 py-14 text-center" style={{ borderColor: "rgba(var(--txr),.3)", background: "rgba(var(--sfr),.84)" }}>
               {zh ? <p className="font-han text-[60px] font-black leading-none" style={{ color: "rgba(var(--txr),.66)" }}>命</p> : null}
-              <p className={f + (zh ? " mt-6" : "") + " text-[20px] font-bold text-[var(--tx)]"}>{t("The Destiny Chart is not yet laid out", "命盤未排")}</p>
+              <p className={f + (zh ? " mt-6" : "") + " text-[20px] font-bold text-(--tx)"}>{t("The Destiny Chart is not yet laid out", "命盤未排")}</p>
               <p className={f + " mx-auto mt-4 max-w-md text-[15px] leading-relaxed"} style={{ color: "rgba(var(--txr),.7)" }}>
                 {t(
                   "Once the true chart is set here, every scroll can be found written on it.",

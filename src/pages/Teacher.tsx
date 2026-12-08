@@ -64,7 +64,7 @@ export default function Teacher() {
       <section className="py-14 min-[820px]:py-20">
         <div className="mx-auto max-w-2xl text-center">
           <div className="flex justify-center"><Seal char="師" size={48} dark /></div>
-          <h1 className={(zh ? "font-han font-black tracking-[0.12em]" : "font-gloss font-semibold tracking-[0.04em]") + " mt-6 text-[38px] text-[var(--tx)] min-[820px]:text-[46px]"}>
+          <h1 className={(zh ? "font-han font-black tracking-[0.12em]" : "font-gloss font-semibold tracking-[0.04em]") + " mt-6 text-[38px] text-(--tx) min-[820px]:text-[46px]"}>
             {t("The Teacher's Table", "師席")}
           </h1>
           <p className={f + " mx-auto mt-6 max-w-xl text-[15.5px] leading-relaxed"} style={{ color: sub }}>
@@ -80,7 +80,7 @@ export default function Teacher() {
         ) : mine.length + shared.length === 0 ? (
           <>
           <div className="mx-auto mt-14 max-w-2xl border px-8 py-12 text-center" style={{ borderColor: "rgba(var(--txr),.3)", background: "rgba(var(--sfr),.84)" }}>
-            <p className={f + " text-[20px] font-bold text-[var(--tx)]"}>{t("The Desk holds no chart", "案上無盤")}</p>
+            <p className={f + " text-[20px] font-bold text-(--tx)"}>{t("The Desk holds no chart", "案上無盤")}</p>
             <p className={f + " mx-auto mt-4 max-w-md text-[15px] leading-relaxed"} style={{ color: sub }}>
               {t(
                 "The table reads the charts the Desk keeps. Cast your student's pillars there, with their leave, and you can set them here.",
@@ -95,7 +95,7 @@ export default function Teacher() {
           <>
             <div className="mx-auto mt-12 grid max-w-2xl gap-8">
               <div role="radiogroup" aria-label={zh ? "學生" : "The student"}>
-                <h2 className={f + " text-[19px] font-bold text-[var(--tx)]"}>{t("The student", "生")}</h2>
+                <h2 className={f + " text-[19px] font-bold text-(--tx)"}>{t("The student", "生")}</h2>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {mine.map((c) => (
                     <button key={c.id} type="button" role="radio" aria-checked={student?.id === c.id} onClick={() => choose("student", c.id)} className={pickCls} style={pick(student?.id === c.id)}>
@@ -115,7 +115,7 @@ export default function Teacher() {
               </div>
               {student && mine.filter((c) => c.id !== student.id).length > 0 ? (
                 <div role="radiogroup" aria-label={zh ? "老師" : "The teacher"}>
-                  <h2 className={f + " text-[19px] font-bold text-[var(--tx)]"}>{t("The teacher", "師")}</h2>
+                  <h2 className={f + " text-[19px] font-bold text-(--tx)"}>{t("The teacher", "師")}</h2>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button type="button" role="radio" aria-checked={!teacher} onClick={() => choose("teacher", null)} className={pickCls} style={pick(!teacher)}>
                       {t("No chart", "無")}
@@ -170,7 +170,7 @@ function TakeCode({ zh, onTaken, known }: { zh: boolean; onTaken: (chartId: numb
       }}
     >
       <label className="block">
-        <span className={(zh ? "font-han" : "font-gloss") + " text-[16px] font-bold text-[var(--tx)]"}>{zh ? "受符" : "A student's code"}</span>
+        <span className={(zh ? "font-han" : "font-gloss") + " text-[16px] font-bold text-(--tx)"}>{zh ? "受符" : "A student's code"}</span>
         <span className="mt-3 flex flex-wrap items-center gap-3">
           <input
             value={code}
@@ -181,10 +181,10 @@ function TakeCode({ zh, onTaken, known }: { zh: boolean; onTaken: (chartId: numb
             spellCheck={false}
             aria-label={zh ? "學生之符" : "A student's code"}
             placeholder="ABCDE FGHJK"
-            className="font-mono block h-[48px] w-[15rem] min-w-0 max-w-full rounded-none border bg-transparent px-3 text-[17px] uppercase tracking-[0.12em] text-[var(--tx)] placeholder:text-[rgba(var(--txr),.45)]"
+            className="font-mono block h-[48px] w-60 min-w-0 max-w-full rounded-none border bg-transparent px-3 text-[17px] uppercase tracking-[0.12em] text-(--tx) placeholder:text-[rgba(var(--txr),.45)]"
             style={{ borderColor: "rgba(var(--txr),.3)" }}
           />
-          <button type="submit" disabled={take.isPending || !code.trim()} className={(zh ? "font-han" : "font-gloss") + " min-h-[48px] border px-4 text-[14px] text-[var(--tx)] transition-colors duration-200 hover:bg-[rgba(var(--ac2r),.16)] disabled:opacity-50"} style={{ borderColor: line }}>
+          <button type="submit" disabled={take.isPending || !code.trim()} className={(zh ? "font-han" : "font-gloss") + " min-h-[48px] border px-4 text-[14px] text-(--tx) transition-colors duration-200 hover:bg-[rgba(var(--ac2r),.16)] disabled:opacity-50"} style={{ borderColor: line }}>
             {zh ? "受之" : "Take it up"}
           </button>
         </span>
@@ -235,7 +235,7 @@ function Sitting({ who, student, teacher, zh, shareId, read, onGone }: {
 
       <section className="mx-auto mt-16 max-w-2xl">
         <div className="flex items-baseline gap-4">
-          <h2 className={f + " text-[22px] font-bold text-[var(--tx)]"}>{t("What has been taught", "已授之課")}</h2>
+          <h2 className={f + " text-[22px] font-bold text-(--tx)"}>{t("What has been taught", "已授之課")}</h2>
         </div>
         <ul className="mt-5 grid gap-1">
           {LESSONS.map((l) => {
@@ -254,9 +254,9 @@ function Sitting({ who, student, teacher, zh, shareId, read, onGone }: {
                 </button>
                 <span className="min-w-0 flex-1">
                   {zh ? (
-                    <span className="font-han text-[17px] font-bold text-[var(--tx)]">{l.hanzi}</span>
+                    <span className="font-han text-[17px] font-bold text-(--tx)">{l.hanzi}</span>
                   ) : (
-                    <span className="font-gloss text-[16px] font-semibold text-[var(--tx)]">{l.english}</span>
+                    <span className="font-gloss text-[16px] font-semibold text-(--tx)">{l.english}</span>
                   )}
                   {hasRead.has(l.id) ? (
                     <span className={f + " ml-3 whitespace-nowrap text-[12.5px]"} style={{ color: "var(--gilt)" }} data-student-read>
@@ -280,7 +280,7 @@ function Sitting({ who, student, teacher, zh, shareId, read, onGone }: {
 
       <section className="mx-auto mt-16 max-w-2xl">
         <div className="flex items-baseline gap-4">
-          <h2 className={f + " text-[22px] font-bold text-[var(--tx)]"}>{t("The teacher's notes", "師記")}</h2>
+          <h2 className={f + " text-[22px] font-bold text-(--tx)"}>{t("The teacher's notes", "師記")}</h2>
         </div>
         <textarea
           value={record.notes}
@@ -288,7 +288,7 @@ function Sitting({ who, student, teacher, zh, shareId, read, onGone }: {
           rows={8}
           maxLength={20000}
           aria-label={zh ? "師記" : `Notes on ${student.label}`}
-          className="font-gloss mt-5 block w-full min-w-0 rounded-none border bg-transparent px-4 py-3 text-[16px] leading-[1.7] text-[var(--tx)]"
+          className="font-gloss mt-5 block w-full min-w-0 rounded-none border bg-transparent px-4 py-3 text-[16px] leading-[1.7] text-(--tx)"
           style={{ borderColor: "rgba(var(--txr),.3)" }}
         />
         <p className={f + " mt-3 text-[12.5px] italic leading-relaxed"} style={{ color: sub }}>
@@ -341,21 +341,21 @@ function Between({ teacher: tp, student: sp, teacherName, studentName, zh }: {
   return (
     <section className="mx-auto mt-16 max-w-2xl">
       <div className="flex items-baseline gap-4">
-        <h2 className={(zh ? "font-han" : "font-gloss") + " text-[22px] font-bold text-[var(--tx)]"}>{zh ? "師生合參" : "Where the two charts meet"}</h2>
+        <h2 className={(zh ? "font-han" : "font-gloss") + " text-[22px] font-bold text-(--tx)"}>{zh ? "師生合參" : "Where the two charts meet"}</h2>
       </div>
       <div className="mt-6 grid gap-8">
         <PillarChart pillars={tp} dark interactive={false} caption={zh ? `師 ${teacherName}` : `The teacher · ${teacherName}`} />
         <PillarChart pillars={sp} dark interactive={false} caption={zh ? `生 ${studentName}` : `The student · ${studentName}`} />
       </div>
       <div className="mt-8">
-        <h3 className={(zh ? "font-han" : "font-gloss") + " text-[17px] font-bold text-[var(--tx)]"}>{zh ? "日主十神" : "Each Day Master to the other"}</h3>
+        <h3 className={(zh ? "font-han" : "font-gloss") + " text-[17px] font-bold text-(--tx)"}>{zh ? "日主十神" : "Each Day Master to the other"}</h3>
         <ul className="mt-3 grid gap-1" aria-label={zh ? "日主十神" : "The ten god each Day Master is to the other"}>
           {gods.map((g) => (
             <li key={g.key} className="flex min-h-[44px] flex-wrap items-baseline gap-x-2 gap-y-1 border-b px-2 py-2" style={{ borderColor: line }} data-day-god={g.god.key}>
               <span className={zh ? "font-han text-[14px]" : "font-gloss text-[14px]"} style={{ color: sub }}>{g.from}</span>
-              <span className={(zh ? "font-han text-[17px]" : "font-gloss text-[15px]") + " font-bold text-[var(--tx)]"}>{zh ? g.own.hanzi : <SignWord en={g.own.english} han={g.own.hanzi} />}</span>
+              <span className={(zh ? "font-han text-[17px]" : "font-gloss text-[15px]") + " font-bold text-(--tx)"}>{zh ? g.own.hanzi : <SignWord en={g.own.english} han={g.own.hanzi} />}</span>
               <span className={zh ? "font-han text-[14px]" : "font-gloss text-[14px]"} style={{ color: sub }}>{zh ? `視${g.to}` : `reads ${g.to}`}</span>
-              <span className={(zh ? "font-han text-[17px]" : "font-gloss text-[15px]") + " font-bold text-[var(--tx)]"}>{zh ? g.other.hanzi : <SignWord en={g.other.english} han={g.other.hanzi} />}</span>
+              <span className={(zh ? "font-han text-[17px]" : "font-gloss text-[15px]") + " font-bold text-(--tx)"}>{zh ? g.other.hanzi : <SignWord en={g.other.english} han={g.other.hanzi} />}</span>
               <span className={zh ? "font-han text-[14px]" : "font-gloss text-[14px]"} style={{ color: sub }}>{zh ? "為" : "as"}</span>
               <span className={(zh ? "font-han text-[17px]" : "font-gloss text-[15px]") + " font-bold"} style={{ color: "var(--gilt)" }}>{zh ? g.god.hanzi : g.god.english}</span>
             </li>

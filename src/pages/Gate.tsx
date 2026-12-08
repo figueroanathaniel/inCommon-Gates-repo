@@ -69,10 +69,10 @@ export default function Gate() {
             style={{ background: "rgb(var(--bgr))" }}>
             <span className="flex items-center gap-3">
               <Seal char={d.seal} size={36} />
-              <span className={(zh ? "font-han text-[26px] font-bold" : "font-gloss text-[22px] font-semibold") + " text-[var(--tx)]"}>{zh ? d.zhName : d.en}</span>
+              <span className={(zh ? "font-han text-[26px] font-bold" : "font-gloss text-[22px] font-semibold") + " text-(--tx)"}>{zh ? d.zhName : d.en}</span>
             </span>
             <span className={f + " text-[15px] leading-relaxed text-[rgba(var(--txr),.75)]"}>{zh ? d.zhText : d.text}</span>
-            <span className={f + " mt-auto text-[15px] text-[var(--gilt)] underline underline-offset-4"}>{zh ? d.zhGo : d.go}</span>
+            <span className={f + " mt-auto text-[15px] text-(--gilt) underline underline-offset-4"}>{zh ? d.zhGo : d.go}</span>
           </Link>
         ))}
       </section>
@@ -101,9 +101,9 @@ export default function Gate() {
         ].map((c) => (
           <div key={c.english} className="border-t pt-6" style={{ borderColor: "rgba(var(--ac2r),.35)" }}>
             {zh ? (
-              <h2 className="font-han text-[30px] font-bold text-[var(--tx)]">{c.hanzi}</h2>
+              <h2 className="font-han text-[30px] font-bold text-(--tx)">{c.hanzi}</h2>
             ) : (
-              <h2 className="font-gloss text-[22px] font-semibold text-[var(--tx)]">{c.english}</h2>
+              <h2 className="font-gloss text-[22px] font-semibold text-(--tx)">{c.english}</h2>
             )}
             <p className={f + " mt-4 text-[15px] leading-relaxed text-[rgba(var(--txr),.7)]"}>{zh ? c.zhText : c.text}</p>
           </div>
@@ -114,14 +114,14 @@ export default function Gate() {
         <div className="border px-6 py-10 text-center min-[820px]:px-16" style={{ borderColor: "rgba(var(--ac2r),.35)", background: "rgba(var(--sfr),.84)" }}>
           {zh ? (
             <>
-              <p className="font-han text-[22px] font-semibold tracking-[0.2em] text-[var(--paper)]">命好不如運好，運好不如流年好</p>
+              <p className="font-han text-[22px] font-semibold tracking-[0.2em] text-(--paper)">命好不如運好，運好不如流年好</p>
               <p className="font-han mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[rgba(var(--txr),.65)]">
                 《滴天髓》守其分寸：順其紋理者為福。命盤示其紋理。
               </p>
             </>
           ) : (
             <>
-              <p className="font-gloss text-[20px] font-semibold italic text-[var(--paper)]">A fine chart is not the equal of a fine decade, and a fine decade is not the equal of a fine year.</p>
+              <p className="font-gloss text-[20px] font-semibold italic text-(--paper)">A fine chart is not the equal of a fine decade, and a fine decade is not the equal of a fine year.</p>
               <p className="font-gloss mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[rgba(var(--txr),.65)]">
                 The Marrow of Heaven's Drops keeps the measure. Going with the grain is fortune. The chart shows the grain.
               </p>
@@ -130,7 +130,7 @@ export default function Gate() {
           <div className="mt-8 flex justify-center">
             <Link
               to="/scroll/yuan"
-              className={(zh ? "font-han tracking-[0.2em]" : "font-gloss uppercase tracking-[0.16em]") + " inline-flex min-h-[44px] items-center px-6 text-[14px] text-[var(--jade-tx)] transition-opacity duration-200 hover:opacity-75"}
+              className={(zh ? "font-han tracking-[0.2em]" : "font-gloss uppercase tracking-[0.16em]") + " inline-flex min-h-[44px] items-center px-6 text-[14px] text-(--jade-tx) transition-opacity duration-200 hover:opacity-75"}
             >
               {t("Begin with the Prologue", "自緣起始")}
             </Link>

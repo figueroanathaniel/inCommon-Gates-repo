@@ -60,7 +60,7 @@ export function Meetings({ signs, onLit }: { signs: Sign[]; onLit?: (keys: strin
               onMouseLeave={() => light(null)}
               onFocus={() => light(t)}
               onBlur={() => light(null)}
-              className="flex min-h-[44px] flex-wrap items-center gap-x-4 gap-y-1 border-b px-2 py-2 outline-none focus-visible:bg-[rgba(var(--ac2r),.12)]"
+              className="flex min-h-[44px] flex-wrap items-center gap-x-4 gap-y-1 border-b px-2 py-2 outline-hidden focus-visible:bg-[rgba(var(--ac2r),.12)]"
               style={{ borderColor: line }}
             >
               {zh ? (

@@ -37,9 +37,9 @@ export default function ZiWei() {
         <div className="flex items-center gap-4">
           <Seal char="紫" size={44} />
           {zh ? (
-            <h1 className="font-han text-[34px] font-bold tracking-[0.15em] text-[var(--tx)]">紫微斗數</h1>
+            <h1 className="font-han text-[34px] font-bold tracking-[0.15em] text-(--tx)">紫微斗數</h1>
           ) : (
-            <h1 className="font-gloss text-[30px] font-semibold tracking-[0.06em] text-[var(--tx)]">The Purple Star Palaces</h1>
+            <h1 className="font-gloss text-[30px] font-semibold tracking-[0.06em] text-(--tx)">The Purple Star Palaces</h1>
           )}
         </div>
         <p className={f + " mt-8 max-w-2xl text-[16px] leading-relaxed text-[rgba(var(--txr),.75)]"}>
@@ -69,7 +69,7 @@ export default function ZiWei() {
                 </select>
               </label>
             ) : (
-              <p className={f + " text-[18px] text-[var(--tx)]"}>{chart?.label}</p>
+              <p className={f + " text-[18px] text-(--tx)"}>{chart?.label}</p>
             )}
             {options.length > 1 ? (
               <label className="block min-w-[220px]">
@@ -106,7 +106,7 @@ export default function ZiWei() {
                   ))}
                   <div className="col-start-2 col-end-4 row-start-2 row-end-4 flex flex-col items-center justify-center gap-2 p-3 text-center"
                     style={{ background: "rgb(var(--bgr))" }}>
-                    <p className={f + " text-[15px] text-[var(--tx)] min-[820px]:text-[20px]"}>{chart?.label}</p>
+                    <p className={f + " text-[15px] text-(--tx) min-[820px]:text-[20px]"}>{chart?.label}</p>
                     <p className={f + " text-[12px] text-[rgba(var(--txr),.75)] min-[820px]:text-[15px]"}>
                       {zh ? board.classZh : board.classEn}
                     </p>
@@ -125,7 +125,7 @@ export default function ZiWei() {
         <p className={f + " max-w-xl text-[15px] leading-relaxed text-[rgba(var(--txr),.75)]"}>
           {t("The Eight Characters keep their own hall next door, with the scrolls in their order.", "八字之廳在鄰，諸卷依序而懸。")}
         </p>
-        <Link to="/hall" className={f + " mt-3 inline-flex min-h-[44px] items-center text-[15px] text-[var(--gilt)] underline underline-offset-4"}>
+        <Link to="/hall" className={f + " mt-3 inline-flex min-h-[44px] items-center text-[15px] text-(--gilt) underline underline-offset-4"}>
           {t("Cross to the Hall of Scrolls", "往講堂")}
         </Link>
       </section>
@@ -151,14 +151,14 @@ function Cell({ p, on, life, onPick }: { p: Palace; on: boolean; life: boolean; 
       style={{ gridRow: row, gridColumn: col, background: on ? "linear-gradient(rgba(var(--ac2r),.12), rgba(var(--ac2r),.12)), rgb(var(--bgr))" : "rgb(var(--bgr))" }}>
       <span className="flex flex-col gap-0.5">
         {p.major.map(s => (
-          <span key={s.zh} className={(zh ? "font-han" : "font-gloss") + " text-[11px] font-semibold leading-tight text-[var(--tx)] min-[820px]:text-[15px]"}>
+          <span key={s.zh} className={(zh ? "font-han" : "font-gloss") + " text-[11px] font-semibold leading-tight text-(--tx) min-[820px]:text-[15px]"}>
             {starLabel(s, zh)}
-            {s.mutagen ? <span className="ml-1 text-[var(--gilt)]">{zh ? s.mutagen : MUTAGEN_EN[s.mutagen]?.replace("Hua ", "")}</span> : null}
+            {s.mutagen ? <span className="ml-1 text-(--gilt)">{zh ? s.mutagen : MUTAGEN_EN[s.mutagen]?.replace("Hua ", "")}</span> : null}
           </span>
         ))}
       </span>
       <span className="mt-auto flex items-end justify-between gap-1">
-        <span className={(zh ? "font-han" : "font-gloss") + " text-[11px] leading-tight min-[820px]:text-[14px] " + (life ? "text-[var(--gilt)] underline underline-offset-2" : "text-[rgba(var(--txr),.8)]")}>
+        <span className={(zh ? "font-han" : "font-gloss") + " text-[11px] leading-tight min-[820px]:text-[14px] " + (life ? "text-(--gilt) underline underline-offset-2" : "text-[rgba(var(--txr),.8)]")}>
           {zh ? p.zh : p.en}{p.isBody ? (zh ? "·身" : " · Body") : ""}
         </span>
         <span className={(zh ? "font-han" : "font-gloss") + " shrink-0 whitespace-nowrap text-[10px] text-[rgba(var(--txr),.75)] min-[820px]:text-[12px]"}>{zh ? p.stem + p.branch : BRANCH_EN[p.branch]}</span>
@@ -174,7 +174,7 @@ function Detail({ p }: { p: Palace }) {
   const lore = PALACE_LORE[p.en];
   return (
     <section className="pb-20" aria-live="polite">
-      <h2 className={f + " text-[24px] font-semibold text-[var(--tx)]"}>
+      <h2 className={f + " text-[24px] font-semibold text-(--tx)"}>
         {zh ? p.zh : `The ${p.en} palace`}
       </h2>
       <p className={f + " mt-1 text-[14px] text-[rgba(var(--txr),.7)]"}>
@@ -187,13 +187,13 @@ function Detail({ p }: { p: Palace }) {
         <ul className="mt-6 max-w-2xl">
           {p.major.map(s => (
             <li key={s.zh} className="border-t py-4" style={{ borderColor: "rgba(var(--ac2r),.35)" }}>
-              <p className={f + " text-[17px] font-semibold text-[var(--tx)]"}>
+              <p className={f + " text-[17px] font-semibold text-(--tx)"}>
                 {zh ? s.zh : s.en}
                 {s.bright ? <span className="ml-2 text-[14px] font-normal text-[rgba(var(--txr),.75)]">{zh ? s.bright : BRIGHT_EN[s.bright]}</span> : null}
               </p>
               {STAR_LORE[s.en] ? <p className={f + " mt-2 text-[15px] leading-relaxed text-[rgba(var(--txr),.8)]"}>{zh ? STAR_LORE[s.en].zh : STAR_LORE[s.en].en}</p> : null}
               {s.mutagen && MUTAGEN_LORE[s.mutagen] ? (
-                <p className={f + " mt-2 text-[15px] leading-relaxed text-[var(--gilt)]"}>{zh ? MUTAGEN_LORE[s.mutagen].zh : MUTAGEN_LORE[s.mutagen].en}</p>
+                <p className={f + " mt-2 text-[15px] leading-relaxed text-(--gilt)"}>{zh ? MUTAGEN_LORE[s.mutagen].zh : MUTAGEN_LORE[s.mutagen].en}</p>
               ) : null}
             </li>
           ))}

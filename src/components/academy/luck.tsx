@@ -36,7 +36,7 @@ export function SexField({ value, onChange, dark = false }: { value: Sex | null;
   return (
     <div role="radiogroup" aria-labelledby={`${id}-l`}>
       <span id={`${id}-l`} className="font-gloss mb-1 block text-[12px] uppercase tracking-[0.18em]" style={{ color: sub }}>
-        {zh ? <span className="font-han tracking-[0.1em]">出生性別，定大運順逆</span> : "Sex at birth, which sets the way the luck pillars run"}
+        {zh ? <span className="font-han tracking-widest">出生性別，定大運順逆</span> : "Sex at birth, which sets the way the luck pillars run"}
       </span>
       <div className="flex flex-wrap gap-2">
         {opts.map((o) => {
@@ -125,7 +125,7 @@ export function LuckRoad({ luck, dayStem, dark = false, pillars, times }: { luck
               <span className={(zh ? "font-han" : "font-gloss") + " mt-1 text-center text-[10.5px] leading-snug"} style={{ color: sub }}>{zh ? branch.animalHanzi : branch.animal}</span>
               {d.from ? <span className="font-gloss mt-1 text-[10.5px] tabular-nums" style={{ color: sub }}>{d.from.slice(0, 4)}</span> : null}
               {pillars ? (
-                <span data-marks className={(zh ? "font-han text-[11.5px] tracking-[0.1em]" : "font-gloss text-center text-[10px] leading-snug") + " mt-1 min-h-[16px]"} style={{ color: "var(--gilt)" }} aria-hidden="true">
+                <span data-marks className={(zh ? "font-han text-[11.5px] tracking-widest" : "font-gloss text-center text-[10px] leading-snug") + " mt-1 min-h-[16px]"} style={{ color: "var(--gilt)" }} aria-hidden="true">
                   {met.map((k) => (zh ? TIE_NAMES[k].hanzi : SHORT[k] ?? TIE_NAMES[k].english)).join(" ")}
                 </span>
               ) : null}
@@ -175,7 +175,7 @@ export function LuckRoad({ luck, dayStem, dark = false, pillars, times }: { luck
                   >
                     <span className="font-gloss text-[11px] tabular-nums" style={{ color: sub }}>{y}</span>
                     <span className="font-han mt-1 text-[18px] font-bold leading-tight" lang="zh-Hant" aria-hidden="true" style={{ color: ink }}>{STEMS[yp.stem].hanzi}{BRANCHES[yp.branch].hanzi}</span>
-                    <span data-marks className={(zh ? "font-han text-[11.5px] tracking-[0.1em]" : "font-gloss text-center text-[10px] leading-snug") + " mt-1 min-h-[16px]"} style={{ color: "var(--gilt)" }} aria-hidden="true">
+                    <span data-marks className={(zh ? "font-han text-[11.5px] tracking-widest" : "font-gloss text-center text-[10px] leading-snug") + " mt-1 min-h-[16px]"} style={{ color: "var(--gilt)" }} aria-hidden="true">
                       {met.map((k) => (zh ? TIE_NAMES[k].hanzi : SHORT[k] ?? TIE_NAMES[k].english)).join(" ")}
                     </span>
                   </button>

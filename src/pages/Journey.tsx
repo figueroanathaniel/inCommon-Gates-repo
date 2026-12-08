@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { FourPillars } from "@contracts/bazi";
 import { BRANCHES, STEMS } from "@contracts/bazi";
@@ -114,7 +114,7 @@ export default function Journey() {
       <section className="py-14 min-[820px]:py-20">
         <div className="mx-auto max-w-2xl text-center">
           <div className="flex justify-center"><Seal char="行" size={48} /></div>
-          <h1 className={(zh ? "font-han font-black tracking-[0.12em]" : "font-gloss font-semibold tracking-[0.04em]") + " mt-6 text-[34px] text-[var(--tx)] min-[820px]:text-[44px]"}>
+          <h1 className={(zh ? "font-han font-black tracking-[0.12em]" : "font-gloss font-semibold tracking-[0.04em]") + " mt-6 text-[34px] text-(--tx) min-[820px]:text-[44px]"}>
             {t("Eight Characters Academy", "八字書院")}
           </h1>
           <p className={f + " mx-auto mt-6 max-w-xl text-[15.5px] leading-relaxed"} style={{ color: "rgba(var(--txr),.7)" }}>
@@ -173,12 +173,12 @@ export default function Journey() {
                     style={{ borderColor: on ? "var(--gilt)" : "rgba(var(--txr),.25)", background: on ? "rgba(var(--txr),.06)" : "transparent" }}
                   >
                     <span className="min-w-0">
-                      <span className={f + " block text-[17px] font-bold text-[var(--tx)]"}>{p.label}</span>
+                      <span className={f + " block text-[17px] font-bold text-(--tx)"}>{p.label}</span>
                       <span className={f + " mt-1 block text-[13px]"} style={{ color: "rgba(var(--txr),.7)" }}>
                         {zh ? PLACE[from.phase].zh : PLACE[from.phase].en}
                       </span>
                     </span>
-                    <span className="font-han shrink-0 text-[26px] leading-none text-[var(--tx)]" lang="zh-Hant" aria-hidden="true">{s.hanzi}{b.hanzi}</span>
+                    <span className="font-han shrink-0 text-[26px] leading-none text-(--tx)" lang="zh-Hant" aria-hidden="true">{s.hanzi}{b.hanzi}</span>
                   </button>
                 );
               })}
@@ -235,7 +235,7 @@ function Play({ pick, chapter, onChapter, onLeave, onLost }: { pick: Pick; chapt
 
   // The latest handlers, for the world to call.
   const live = useRef({ idx, legs, ended });
-  live.current = { idx, legs, ended };
+  useLayoutEffect(() => { live.current = { idx, legs, ended }; });
 
   const begin = useCallback((i: number) => {
     const l = live.current.legs[i];
@@ -310,12 +310,14 @@ function Play({ pick, chapter, onChapter, onLeave, onLost }: { pick: Pick; chapt
   const total = useMemo(() => ps.reduce((n, p) => n + cost(p), 0), [ps]);
   useEffect(() => {
     if (!say) return;
-    if (reduced) { setTyped(total); return; }
+    if (reduced) return;
     if (typed >= total) return;
     if (typed % (zh ? 3 : 6) === 0) soundRef.current?.blip(say.who);
     const id = window.setTimeout(() => setTyped((n) => Math.min(total, n + (zh ? 1 : 2))), 22);
     return () => window.clearTimeout(id);
   }, [say, typed, total, reduced, zh]);
+  // Reduced motion shows the whole line at once.
+  const shown = reduced ? total : typed;
 
   useEffect(() => { if (step && !menu) nextRef.current?.focus({ preventScroll: true }); }, [step, si, menu]);
 
@@ -340,10 +342,10 @@ function Play({ pick, chapter, onChapter, onLeave, onLost }: { pick: Pick; chapt
 
   const advance = useCallback(() => {
     if (!steps || !say) return;
-    if (typed < total) { setTyped(total); return; }
+    if (shown < total) { setTyped(total); return; }
     if (si + 1 >= steps.length) finish();
     else { setSi(si + 1); setTyped(0); }
-  }, [steps, say, typed, total, si, finish]);
+  }, [steps, say, shown, total, si, finish]);
 
   const choose = useCallback((o: Option) => {
     if (!steps) return;
@@ -444,7 +446,7 @@ function Play({ pick, chapter, onChapter, onLeave, onLost }: { pick: Pick; chapt
   const place = `${zh ? PLACE[leg.spec.env].zh : PLACE[leg.spec.env].en} · ${leg.sub ? (zh ? leg.sub.zh : leg.sub.en) : zh ? TONE[leg.spec.tone].zh : TONE[leg.spec.tone].en}`;
   const other: Chapter = chapter === "road" ? "hours" : "road";
   const endTitle = chapter === "hours" ? t("The garden at first light", "晨光中的園") : t("The garden at dusk", "暮色中的園");
-  const btn = f + " inline-flex min-h-[44px] items-center justify-center px-4 text-[13px] tracking-[0.1em]" + (zh ? "" : " uppercase");
+  const btn = f + " inline-flex min-h-[44px] items-center justify-center px-4 text-[13px] tracking-widest" + (zh ? "" : " uppercase");
   const chip = { background: PANEL, color: INK, border: "1px solid rgba(244,236,216,.28)" } as const;
 
   return (
@@ -519,17 +521,17 @@ function Play({ pick, chapter, onChapter, onLeave, onLost }: { pick: Pick; chapt
             {say ? (
               <>
                 {who ? (
-                  <p className={f + " -mt-4 ml-4 inline-block px-3 py-1 text-[13px] font-bold tracking-[0.1em]"} style={{ background: GOLD, color: "#141418" }}>
+                  <p className={f + " -mt-4 ml-4 inline-block px-3 py-1 text-[13px] font-bold tracking-widest"} style={{ background: GOLD, color: "#141418" }}>
                     {zh ? who.zh : who.en}
                   </p>
                 ) : null}
                 <p className={f + " min-h-[92px] px-5 pb-2 pt-3 text-[16.5px] leading-relaxed min-[820px]:text-[18px]" + (say.who === "voice" ? " italic" : "")} aria-hidden="true">
-                  <Line ps={ps} zh={zh} upto={typed} />
+                  <Line ps={ps} zh={zh} upto={shown} />
                 </p>
                 <p className="sr-only" role="status" aria-live="polite">{(who ? (zh ? who.zh : who.en) + (zh ? "：" : ". ") : "") + plain(ps, zh)}</p>
                 <div className="flex justify-end px-3 pb-3">
                   <button ref={nextRef} type="button" className={btn} style={{ color: GOLD, border: "1px solid rgba(231,199,122,.5)" }} onClick={advance}>
-                    {typed < total ? t("Skip", "略過") : t("Go on", "繼續")}
+                    {shown < total ? t("Skip", "略過") : t("Go on", "繼續")}
                   </button>
                 </div>
               </>

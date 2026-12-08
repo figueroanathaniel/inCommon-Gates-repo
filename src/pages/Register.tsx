@@ -23,9 +23,9 @@ export default function Register() {
           <Seal char="冊" size={44} />
           <div>
             {zh ? (
-              <h1 className="font-han text-[32px] font-bold tracking-[0.15em] text-[var(--tx)]">冊 · 學籍</h1>
+              <h1 className="font-han text-[32px] font-bold tracking-[0.15em] text-(--tx)">冊 · 學籍</h1>
             ) : (
-              <h1 className="font-gloss text-[30px] font-semibold tracking-[0.06em] text-[var(--tx)]">The Register</h1>
+              <h1 className="font-gloss text-[30px] font-semibold tracking-[0.06em] text-(--tx)">The Register</h1>
             )}
           </div>
         </div>
@@ -34,9 +34,9 @@ export default function Register() {
           <p className={(zh ? "font-han" : "font-gloss") + " text-[16px] leading-relaxed text-[rgba(var(--txr),.8)]"}>
             {isSignedIn ? (
               zh ? (
-                <>書院記下 <span className="font-semibold text-[var(--tx)]">{user?.name}</span> 之名，出自你的 inCommon 帳戶。</>
+                <>書院記下 <span className="font-semibold text-(--tx)">{user?.name}</span> 之名，出自你的 inCommon 帳戶。</>
               ) : (
-                <>The house holds the name <span className="font-semibold text-[var(--tx)]">{user?.name}</span>, from your inCommon account.</>
+                <>The house holds the name <span className="font-semibold text-(--tx)">{user?.name}</span>, from your inCommon account.</>
               )
             ) : (
               t(
@@ -70,9 +70,9 @@ export default function Register() {
               >
                 <span className={(zh ? "font-han" : "font-gloss") + " w-7 text-[12px] tracking-[0.2em] text-[rgba(var(--txr),.66)]"}>{zh ? numZh(i + 1) : String(i + 1).padStart(2, "0")}</span>
                 {zh ? (
-                  <span className="font-han flex-1 text-[22px] font-bold text-[var(--tx)]">{l.hanzi}</span>
+                  <span className="font-han flex-1 text-[22px] font-bold text-(--tx)">{l.hanzi}</span>
                 ) : (
-                  <span className="font-gloss flex-1 text-[15px] font-semibold text-[var(--tx)]">{l.english}</span>
+                  <span className="font-gloss flex-1 text-[15px] font-semibold text-(--tx)">{l.english}</span>
                 )}
                 <span className={(zh ? "font-han" : "font-gloss uppercase") + " text-[12px] tracking-[0.16em]"} style={{ color: read ? "var(--ok)" : "rgba(var(--txr),.66)" }}>
                   {read ? t("Read", "讀訖") : t("Unread", "未讀")}

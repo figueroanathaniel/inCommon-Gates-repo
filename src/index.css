@@ -1,6 +1,146 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@plugin 'tailwindcss-animate';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-ink: var(--bg);
+  --color-ink2: #1d1d24;
+  --color-paper: #f2ecdc;
+  --color-paperdim: #e7dfca;
+  --color-inktext: #221f1a;
+  --color-gilt: var(--gilt);
+  --color-sage: #b0c6b3;
+  --color-jade: #2fff8f;
+  --color-safety: #e5534d;
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-xs: calc(var(--radius) - 6px);
+
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-caret-blink: caret-blink 1.25s ease-out infinite;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+  @keyframes caret-blink {
+    0%,
+    70%,
+    100% {
+      opacity: 1;
+    }
+    20%,
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility font-han {
+  font-family: 'Noto Serif SC', serif;
+  &h1 {
+    font-family: var(--fd);
+  }
+  & h2 {
+    font-family: var(--fd);
+  }
+  & h3 {
+    font-family: var(--fd);
+  }
+}
+
+@utility font-gloss {
+  font-family: var(--fb);
+  /* The house face for small labels and controls. */
+  &.uppercase {
+    font-family: var(--fk);
+  }
+}
+
+@utility uppercase {
+  /* The house face for small labels and controls. */
+  &.font-gloss {
+    font-family: var(--fk);
+  }
+}
+
+@utility vertical-rl {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
 
 @layer base {
   :root {
@@ -50,27 +190,6 @@
     outline: 2px solid var(--jade);
     outline-offset: 3px;
   }
-}
-
-@layer utilities {
-  .font-han {
-    font-family: 'Noto Serif SC', serif;
-  }
-  .font-gloss {
-    font-family: var(--fb);
-  }
-  /* The house face for small labels and controls. */
-  .font-gloss.uppercase {
-    font-family: var(--fk);
-  }
-  h1.font-han, h2.font-han, h3.font-han {
-    font-family: var(--fd);
-  }
-  .vertical-rl {
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-  }
-
 }
 
 /* Warm paper fibres beneath the rooms. */
@@ -163,4 +282,30 @@ html:not([lang="zh-Hant"]) [data-zh] { display: none; }
 [data-house="ziwei"] {
   --ac2r: 139, 92, 246;
   --gilt: #5b3a9e; /* violet words on the paper */
+}
+
+/* Tailwind 4's preflight trims the padding inside date and time fields,
+   which made the Almanac's birth fields 2px shorter than they were under
+   Tailwind 3. These put the browser's own spacing back. */
+@layer base {
+  ::-webkit-datetime-edit,
+  ::-webkit-datetime-edit-year-field,
+  ::-webkit-datetime-edit-month-field,
+  ::-webkit-datetime-edit-day-field,
+  ::-webkit-datetime-edit-hour-field,
+  ::-webkit-datetime-edit-minute-field,
+  ::-webkit-datetime-edit-second-field,
+  ::-webkit-datetime-edit-millisecond-field,
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: revert;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: revert;
+  }
+  ::-webkit-date-and-time-value {
+    min-height: revert;
+  }
+  ::-webkit-datetime-edit {
+    display: revert;
+  }
 }

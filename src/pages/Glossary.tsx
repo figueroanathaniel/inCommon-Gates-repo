@@ -26,11 +26,11 @@ function Entry({
     <div className="border-t py-4" style={{ borderColor: "rgba(var(--ac2r),.28)" }}>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         {zh ? (
-          <span className="font-han text-[24px] font-bold text-[var(--tx)]">{hanzi}</span>
+          <span className="font-han text-[24px] font-bold text-(--tx)">{hanzi}</span>
         ) : (
           <>
-            <span className="font-gloss text-[18px] font-semibold text-[var(--tx)]">{english}</span>
-            {pinyin ? <span className="font-gloss text-[13px] tracking-[0.14em] text-[var(--gilt)]">{pinyin}</span> : null}
+            <span className="font-gloss text-[18px] font-semibold text-(--tx)">{english}</span>
+            {pinyin ? <span className="font-gloss text-[13px] tracking-[0.14em] text-(--gilt)">{pinyin}</span> : null}
           </>
         )}
       </div>
@@ -44,9 +44,9 @@ function Section({ hanzi, english, note, noteZh }: { hanzi: string; english: str
   return (
     <header className="mt-16 flex items-baseline gap-4">
       {zh ? (
-        <h2 className="font-han text-[26px] font-bold text-[var(--tx)]">{hanzi}</h2>
+        <h2 className="font-han text-[26px] font-bold text-(--tx)">{hanzi}</h2>
       ) : (
-        <h2 className="font-gloss text-[22px] font-semibold text-[var(--gilt)]">{english}</h2>
+        <h2 className="font-gloss text-[22px] font-semibold text-(--gilt)">{english}</h2>
       )}
       {(zh ? noteZh : note) ? (
         <p className={(zh ? "font-han" : "font-gloss italic") + " hidden text-[13px] text-[rgba(var(--txr),.66)] min-[820px]:block"}>{zh ? noteZh : note}</p>
@@ -109,9 +109,9 @@ export default function Glossary() {
           <Seal char="典" size={44} />
           <div>
             {zh ? (
-              <h1 className="font-han text-[34px] font-bold tracking-[0.15em] text-[var(--tx)]">字彙</h1>
+              <h1 className="font-han text-[34px] font-bold tracking-[0.15em] text-(--tx)">字彙</h1>
             ) : (
-              <h1 className="font-gloss text-[30px] font-semibold tracking-[0.06em] text-[var(--tx)]">The Glossary</h1>
+              <h1 className="font-gloss text-[30px] font-semibold tracking-[0.06em] text-(--tx)">The Glossary</h1>
             )}
           </div>
         </div>
