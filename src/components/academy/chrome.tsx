@@ -48,8 +48,10 @@ export function JadeButton({
   const cls =
     "font-gloss inline-flex min-h-[44px] items-center justify-center gap-2 px-7 text-[15px] tracking-[0.14em] uppercase transition-all duration-200 hover:brightness-[.88]";
   const style = {
-    background: disabled ? "rgba(47,255,143,.25)" : "#2fff8f",
-    color: "#141418", /* the ink on jade, fixed in both looks */
+    /* Waiting, it is a quiet outline on the lacquer rather than a dimmed jade the ink cannot be read on. */
+    background: disabled ? "rgba(var(--txr),.06)" : "#2fff8f",
+    color: disabled ? "rgba(var(--txr),.62)" : "#141418", /* the ink on jade is fixed */
+    border: disabled ? "1px solid rgba(var(--txr),.22)" : "1px solid transparent",
     cursor: disabled ? "default" : "pointer",
   } as const;
   if (to) {
