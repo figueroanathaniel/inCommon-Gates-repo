@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 
 const NEON = "#2fff8f";
 const INK = "#141418";
-const PARCH = "#f2ecdc";
+const LACQUER = "#0b0910"; // the house ground the neon gives way to
 const R = 6.5; // ring radius in the mark's 22 unit box
 const C1 = { x: 8, y: 11 };
 const C2 = { x: 14, y: 11 };
@@ -57,8 +57,8 @@ export function BrandDoor({ to, children }: { to: string; children: ReactNode })
         { clipPath: `circle(0px at ${cx}px ${cy}px)`, background: NEON },
         { clipPath: `circle(${far + 4}px at ${cx}px ${cy}px)`, background: NEON, offset: 0.37 },
         { clipPath: `circle(${far + 4}px at ${cx}px ${cy}px)`, background: NEON, offset: 0.47 },
-        { clipPath: `circle(${far + 4}px at ${cx}px ${cy}px)`, background: PARCH, opacity: 1, offset: 0.73 },
-        { clipPath: `circle(${far + 4}px at ${cx}px ${cy}px)`, background: PARCH, opacity: 0 },
+        { clipPath: `circle(${far + 4}px at ${cx}px ${cy}px)`, background: LACQUER, opacity: 1, offset: 0.73 },
+        { clipPath: `circle(${far + 4}px at ${cx}px ${cy}px)`, background: LACQUER, opacity: 0 },
       ],
       { duration: 1500, easing: "cubic-bezier(.4,0,.3,1)", fill: "forwards" },
     ).onfinish = () => veil.remove();

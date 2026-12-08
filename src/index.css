@@ -144,29 +144,32 @@
 
 @layer base {
   :root {
-    --bg: #f2ecdc;
-    --bgr: 242, 236, 220;
-    --sf: rgba(248, 243, 232, 0.9);
-    --sfr: 248, 243, 232;
-    --tx: #221f1a;
-    --txr: 34, 31, 26;
-    --gilt: #6b5427; /* gilt words, 6.1:1 on the paper */
-    --ac2: #968155; /* gilt rules and borders, never text */
-    --ac2r: 150, 129, 85;
-    --atmc: 150, 129, 85;
-    --atmc2: 120, 84, 40;
-    --paper: #221f1a;
+    /* Lacquer, chosen by the owner on 8 December 2026: black lacquer and
+       gold leaf, in inCommon's Deep Field faces. */
+    color-scheme: dark;
+    --bg: #0b0910;
+    --bgr: 11, 9, 16;
+    --sf: rgba(22, 18, 26, 0.92);
+    --sfr: 22, 18, 26;
+    --tx: #f4f2fa;
+    --txr: 244, 242, 250;
+    --gilt: #d4af37; /* gold words, 9.4:1 on the lacquer */
+    --ac2: #8c6d1f; /* gold rules and borders, never text */
+    --ac2r: 212, 175, 55;
+    --atmc: 212, 175, 55;
+    --atmc2: 245, 158, 11;
+    --paper: #f4d984;
     --jade: #2fff8f;
-    --jade-tx: #1f6b3e;
-    --ok: #3f6b4a;
+    --jade-tx: #2fff8f;
+    --ok: #8fe0ad;
     --safety: #e5534d; /* Destructive controls and form alerts. */
-    --warn: #8a4b14; /* errors and destructive actions */
-    --warn-ink: #8a4b14;
-    --fd: 'Noto Serif SC', 'EB Garamond', Georgia, serif;
-    --fb: 'EB Garamond', 'Noto Serif SC', Georgia, serif;
-    --fk: 'EB Garamond', 'Noto Serif SC', Georgia, serif;
-    --ring: #221f1a;
-    --ring2: #968155;
+    --warn: #f0a36b; /* errors and destructive actions, 9.6:1 */
+    --warn-ink: #f0a36b;
+    --fd: 'Cormorant Unicase', 'Noto Serif SC', Georgia, serif;
+    --fb: 'Newsreader', 'Noto Serif SC', Georgia, serif;
+    --fk: 'Josefin Sans', 'Noto Serif SC', system-ui, sans-serif;
+    --ring: #f4f2fa;
+    --ring2: #d4af37;
   }
   html {
     scroll-behavior: smooth;
@@ -177,8 +180,8 @@
     background: var(--bg);
     color: var(--tx);
     font-family: var(--fb);
-    font-size: 17px;
-    line-height: 1.8;
+    font-size: 18px;
+    line-height: 1.75;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -192,7 +195,7 @@
   }
 }
 
-/* Warm paper fibres beneath the rooms. */
+/* Lacquer beneath the rooms: a warm amber sheen, a gold glow, brush lines. */
 body::before {
   content: "";
   position: fixed;
@@ -200,12 +203,41 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60% 40% at 18% 22%, rgba(150, 129, 85, .10), transparent 70%),
-    radial-gradient(50% 35% at 82% 68%, rgba(120, 84, 40, .08), transparent 70%),
-    radial-gradient(140% 120% at 50% 50%, transparent 55%, rgba(120, 84, 40, .16)),
-    repeating-linear-gradient(97deg, rgba(34, 31, 26, .018) 0 1px, transparent 1px 7px),
+    radial-gradient(70% 50% at 15% 10%, rgba(245, 158, 11, .07), transparent 70%),
+    radial-gradient(55% 45% at 88% 80%, rgba(212, 175, 55, .06), transparent 70%),
+    radial-gradient(140% 120% at 50% 45%, transparent 50%, rgba(0, 0, 0, .55)),
+    repeating-linear-gradient(178deg, rgba(255, 255, 255, .012) 0 1px, transparent 1px 6px),
     var(--bg);
 }
+
+/* Labels and buttons are set in sentence case in the control face, never in
+   spaced capitals. The vertical plaque keeps its capitals. */
+.uppercase:not(.vertical-rl *) { text-transform: none; letter-spacing: .01em; }
+.tracking-widest:not(.vertical-rl *),
+[class*="tracking-[0.1"]:not(.vertical-rl *),
+[class*="tracking-[0.2"]:not(.vertical-rl *),
+[class*="tracking-[0.3"]:not(.vertical-rl *) { letter-spacing: .02em; }
+
+h1, h2 { font-family: var(--fd); }
+/* The mark's rings take the pearl, except on the jade door, where they stay ink. */
+[data-brand-mark] circle:not([data-brand-door] *) { stroke: var(--tx); }
+
+/* A checkbox is drawn in gold leaf on the lacquer, not the browser's gray box.
+   Its label carries the 44px target. */
+input[type="checkbox"] {
+  appearance: none; flex: none; position: relative;
+  width: 22px; height: 22px; margin: 0; padding: 0;
+  border: 1.5px solid rgba(var(--ac2r), .85); border-radius: 2px;
+  background: rgba(var(--sfr), .6); cursor: pointer;
+}
+input[type="checkbox"]::before {
+  content: ""; position: absolute; inset: 22%; transform: scale(0); transition: transform .12s ease-out;
+  background: var(--gilt); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+input[type="checkbox"]:checked::before { transform: scale(1); }
+input[type="checkbox"]:disabled { opacity: .5; cursor: default; }
+input[type="radio"] { accent-color: var(--gilt); }
+
 /* Parchment opens from the planted edge as the night recedes. */
 @property --academy-clearing {
   syntax: "<percentage>"; inherits: false; initial-value: -24%;
@@ -232,15 +264,17 @@ body::before {
 .grove-masks { position: absolute; }
 .grove-plant { position: absolute; height: auto; bottom: 0; }
 .grove-near { left: 0; width: 97%; }
-.grove-far { width: 73%; right: 0; bottom: 3%; transform: scaleX(-1) rotate(-5deg); opacity: .29; }
+.grove-far { width: 73%; right: 0; bottom: 3%; transform: scaleX(-1) rotate(-5deg); opacity: .22; }
 .grove-young { width: 45%; left: 26%; bottom: 1%; transform: rotate(8deg); opacity: .66; }
 .gate-title { grid-column: 2; min-width: 0; }
-.gate-name { font-size: 14px; letter-spacing: .13em; color: var(--gilt); }
+.gate-name { font-size: 14px; letter-spacing: .02em; color: var(--gilt); }
 .gate-title h1 {
   margin-block: .22em .25em; font-size: clamp(34px, 7.5vw, 78px);
-  font-weight: 500; line-height: .98; letter-spacing: -.035em; text-wrap: balance;
+  font-weight: 600; line-height: .98; letter-spacing: -.01em; text-wrap: balance;
 }
-.gate-title h1 em { display: block; font-weight: inherit; color: var(--gilt); }
+.gate-title h1 em { display: block; font-weight: inherit; font-style: normal; color: var(--gilt); text-shadow: 0 0 28px rgba(245, 158, 11, .25); }
+/* The ink bamboo, lifted into gold leaf on the lacquer. */
+.gate-bamboo img { filter: invert(1) sepia(.85) saturate(1.6) brightness(.82) contrast(1.1); }
 .gate-motto { max-width: 33ch; font-size: clamp(14px, 1.45vw, 19px); line-height: 1.3; }
 .gate-invitation { grid-column: 1 / -1; min-width: 0; }
 .gate-opening { @apply min-[820px]:grid-cols-[minmax(0,.7fr)_minmax(0,1.15fr)] min-[820px]:items-start; }
@@ -278,10 +312,11 @@ html:not([lang="zh-Hant"]) [data-zh] { display: none; }
 .academy-reference tbody tr { @apply block pb-4 min-[820px]:table-row min-[820px]:pb-0; }
 .academy-reference tbody td { @apply grid grid-cols-[minmax(5rem,1fr)_minmax(0,3fr)] gap-x-2 py-2 min-[820px]:table-cell min-[820px]:py-3; }
 
-/* 紫 The neighbouring house: the same paper, its rules and gilt turned violet. */
+/* 紫 The neighbouring house: the same lacquer, its rules and gilt turned violet. */
 [data-house="ziwei"] {
   --ac2r: 139, 92, 246;
-  --gilt: #5b3a9e; /* violet words on the paper */
+  --gilt: #b79bff; /* violet words, 8.6:1 on the lacquer; #8b5cf6 is never text */
+  --paper: #c4b5fd;
 }
 
 /* Tailwind 4's preflight trims the padding inside date and time fields,

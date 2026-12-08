@@ -57,7 +57,13 @@ Academy's own page:
   without a single double hour asks the reader to choose one; the ten year
   periods are left out without a recorded sex. `src/lib/ziwei.test.ts` holds
   a board worked by hand from the published placement rules.
-- The arrival from inCommon (Deep Field turning to parchment) reads the one
+- The arrival from inCommon (Deep Field turning to the lacquer) reads the one
   time key `incommon.bazi.handoff` that inCommon leaves in sessionStorage
   (`index.html`, `src/lib/arrival.ts`). `?arrive=1` replays it.
   The Gate keeps its title and both doors visible throughout the reveal.
+- The look is Lacquer (the owner, 8 December 2026): black lacquer and gold
+  leaf in inCommon's Deep Field faces, Cormorant Unicase titles, Newsreader
+  reading and Josefin Sans controls. The tokens are the `:root` block in
+  `src/index.css`. Gold words are `#d4af37` (9.4:1), never the dark brass
+  `#8c6d1f`; the Zi Wei house turns them to `#b79bff`, because `#8b5cf6` is
+  never text. Labels and buttons are sentence case, never spaced capitals.
