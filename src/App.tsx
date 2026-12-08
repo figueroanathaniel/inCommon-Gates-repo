@@ -15,6 +15,9 @@ const Journey = lazy(() => import("./pages/Journey"));
 
 const Almanac = lazy(() => import("./pages/Almanac"));
 
+// The Purple Star palaces carry their own engine, fetched only when the neighbour is visited.
+const ZiWei = lazy(() => import("./pages/ZiWei"));
+
 export default function App() {
   const location = useLocation();
   if (location.pathname === "/" && new URLSearchParams(location.search).get("room") === "almanac") {
@@ -31,6 +34,7 @@ export default function App() {
       <Route path="/desk" element={<Desk />} />
       <Route path="/register" element={<Register />} />
       <Route path="/teacher" element={<Teacher />} />
+      <Route path="/ziwei" element={<Suspense fallback={null}><ZiWei /></Suspense>} />
       <Route path="/journey" element={<Suspense fallback={null}><Journey /></Suspense>} />
       <Route path="/login" element={<Navigate to="/" replace />} />
       <Route path="*" element={<NotFound />} />
