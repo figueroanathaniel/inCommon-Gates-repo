@@ -60,7 +60,7 @@ export function MirrorReading({
   const font = zh ? "font-han" : "font-gloss";
   return (
     <div className="mt-10">
-      <p className={(zh ? "font-han text-[15px] tracking-[0.3em]" : "font-gloss text-[12px] uppercase tracking-[0.22em]") + " mx-auto max-w-2xl text-[var(--gilt)]"}>
+      <p className={(zh ? "font-han text-[15px] tracking-[0.3em]" : "font-gloss text-[12px] uppercase tracking-[0.22em]") + " mx-auto max-w-2xl text-(--gilt)"}>
         {zh ? "讀盤" : "The reading"}
       </p>
       <PillarChart
@@ -75,7 +75,7 @@ export function MirrorReading({
       </p>
       {sections.map((s) => (
         <section key={s.key} className="mx-auto mt-14 max-w-2xl">
-          <h3 className={(zh ? "font-han text-[18px] font-bold tracking-[0.2em]" : "font-gloss text-[13px] uppercase tracking-[0.22em]") + " text-[var(--gilt)]"}>{s.title}</h3>
+          <h3 className={(zh ? "font-han text-[18px] font-bold tracking-[0.2em]" : "font-gloss text-[13px] uppercase tracking-[0.22em]") + " text-(--gilt)"}>{s.title}</h3>
           {s.lines.map((line, i) => (
             <p key={i} className={font + " mt-4 text-[16px] leading-[1.85] text-[rgba(var(--txr),.88)]"}>{line}</p>
           ))}

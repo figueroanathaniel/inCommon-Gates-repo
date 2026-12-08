@@ -28,6 +28,11 @@ export default defineConfig({
       preserveEntrySignatures: "exports-only",
       output: {
         entryFileNames: chunk => chunk.name === "current" ? "current-signals.js" : "assets/[name]-[hash].js",
+        // Third-party code that carries text no reader sees (Supabase's debug
+        // messages hold em dashes) gets its own vendor- chunk, so inCommon's
+        // bundle can hold every chunk of ours to the no-dash rule and pass
+        // these by name.
+        manualChunks: (id: string) => (id.includes("/node_modules/@supabase/") ? "vendor-supabase" : undefined),
       },
     },
   },

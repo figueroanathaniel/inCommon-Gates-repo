@@ -8,7 +8,7 @@ export default function NotFound() {
     <Shell>
       <section className="flex min-h-[70dvh] flex-col items-center justify-center py-20 text-center">
         <Seal char="迷" size={52} />
-        <h1 className={(zh ? "font-han tracking-[0.15em]" : "font-gloss tracking-[0.06em]") + " mt-8 text-[30px] font-bold text-[var(--tx)]"}>{t("Lost · 404", "迷路 · 404")}</h1>
+        <h1 className={(zh ? "font-han tracking-[0.15em]" : "font-gloss tracking-[0.06em]") + " mt-8 text-[30px] font-bold text-(--tx)"}>{t("Lost · 404", "迷路 · 404")}</h1>
         <p className={(zh ? "font-han" : "font-gloss italic") + " mt-4 max-w-md text-[15.5px] leading-relaxed text-[rgba(var(--txr),.65)]"}>
           {t(
             "This corridor is not in the house. Even a good reader loses the way once, and the gate is never far.",

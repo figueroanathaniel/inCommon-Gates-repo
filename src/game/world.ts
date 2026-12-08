@@ -273,7 +273,7 @@ function makeAnimal(i: number, phase: Phase): THREE.Group {
   const add = <T extends THREE.Object3D>(m: T) => { body.add(m); return m; };
   const ears: THREE.Object3D[] = [];
   const hands: THREE.Mesh[] = [];
-  let tail: THREE.Object3D | null = null;
+  let tail: THREE.Object3D | null;
   const snake = i === 5;
   const HY = snake ? 1.12 : 1.2;
   const sph = (r: number, m: THREE.Material, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1) => {

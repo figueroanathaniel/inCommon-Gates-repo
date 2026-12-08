@@ -41,7 +41,7 @@ export default function Desk() {
   const lab = (zh ? "font-han tracking-[0.18em]" : "font-gloss uppercase tracking-[0.18em]") + " mb-1 block text-[12px] text-[rgba(var(--txr),.66)]";
 
   const field =
-    "font-gloss block h-[48px] w-full min-w-0 appearance-none rounded-none border bg-transparent px-3 text-left text-[16px] leading-[48px] text-[var(--tx)] placeholder:text-[rgba(var(--txr),.66)] [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:min-h-[1.2em] [&::-webkit-datetime-edit]:p-0";
+    "font-gloss block h-[48px] w-full min-w-0 appearance-none rounded-none border bg-transparent px-3 text-left text-[16px] leading-[48px] text-(--tx) placeholder:text-[rgba(var(--txr),.66)] [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:min-h-[1.2em] [&::-webkit-datetime-edit]:p-0";
   const border = { borderColor: "rgba(var(--txr),.3)" } as const;
 
   const [year, month, day] = date.split("-").map(Number);
@@ -71,9 +71,9 @@ export default function Desk() {
           <Seal char="案" size={44} />
           <div>
             {zh ? (
-              <h1 className="font-han text-[32px] font-bold tracking-[0.15em] text-[var(--tx)]">案 · 書桌</h1>
+              <h1 className="font-han text-[32px] font-bold tracking-[0.15em] text-(--tx)">案 · 書桌</h1>
             ) : (
-              <h1 className="font-gloss text-[30px] font-semibold tracking-[0.06em] text-[var(--tx)]">The Desk</h1>
+              <h1 className="font-gloss text-[30px] font-semibold tracking-[0.06em] text-(--tx)">The Desk</h1>
             )}
           </div>
         </div>
@@ -86,7 +86,7 @@ export default function Desk() {
 
         {/* The casting slip */}
         <div className="mt-10 max-w-xl border px-6 py-8 min-[820px]:px-10" style={{ borderColor: "rgba(var(--ac2r),.35)", background: "rgba(var(--sfr),.84)" }}>
-          <h2 className={f + " text-[19px] font-bold text-[var(--tx)]"}>{t("Cast the eight characters", "排八字")}</h2>
+          <h2 className={f + " text-[19px] font-bold text-(--tx)"}>{t("Cast the eight characters", "排八字")}</h2>
           <div className="mt-6 grid gap-4">
             <label className="block">
               <span className={lab}>{t("A name for the chart", "命盤之名")}</span>
@@ -145,7 +145,7 @@ export default function Desk() {
               {mine.map((c) => (
                 <div key={c.id} className="min-w-0 border px-5 py-8 min-[820px]:px-8" style={{ borderColor: "rgba(var(--ac2r),.3)", background: "rgba(var(--sfr),.84)" }}>
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <h3 className={f + " text-[20px] font-bold text-[var(--tx)]"}>{c.label}</h3>
+                    <h3 className={f + " text-[20px] font-bold text-(--tx)"}>{c.label}</h3>
                   </div>
                   <BirthEvidence chart={c} />
                   {c.pillars && <DeskChart pillars={c.pillars} luck={c.luck} />}
@@ -154,14 +154,14 @@ export default function Desk() {
                       <button
                         type="button"
                         onClick={() => setWants(c.id)}
-                        className="font-gloss min-h-[44px] border px-4 text-[14px] text-[var(--tx)] transition-colors duration-200 hover:bg-[rgba(var(--ac2r),.16)]"
+                        className="font-gloss min-h-[44px] border px-4 text-[14px] text-(--tx) transition-colors duration-200 hover:bg-[rgba(var(--ac2r),.16)]"
                         style={{ borderColor: "rgba(var(--txr),.3)" }}
                       >
                         {t("Lay out my Destiny Chart", "排我的命盤")}
                       </button>
                     ) : c.birthZone ? (
                       <div>
-                        <h4 className={f + " text-[17px] font-bold text-[var(--tx)]"}>{t("Your Destiny Chart", "你的命盤")}</h4>
+                        <h4 className={f + " text-[17px] font-bold text-(--tx)"}>{t("Your Destiny Chart", "你的命盤")}</h4>
                         <p className={f + " mt-2 text-[14px] leading-relaxed text-[rgba(var(--txr),.65)]"}>
                           {t("The sex at birth helps determine whether the luck decades run forward or backward.", "大運依出生之性別順行或逆行。說明是哪一種，便在此排出。")}
                         </p>
@@ -172,7 +172,7 @@ export default function Desk() {
                               type="button"
                               disabled={setSex.isPending}
                               onClick={() => setSex.mutate({ id: c.id, sex: v })}
-                              className="font-gloss min-h-[44px] border px-4 text-[14px] text-[var(--tx)] transition-colors duration-200 hover:bg-[rgba(var(--ac2r),.16)]"
+                              className="font-gloss min-h-[44px] border px-4 text-[14px] text-(--tx) transition-colors duration-200 hover:bg-[rgba(var(--ac2r),.16)]"
                               style={{ borderColor: "rgba(var(--txr),.3)" }}
                             >
                               {zh ? <span className="font-han">{v === "m" ? "男" : "女"}</span> : v === "m" ? "Male" : "Female"}
@@ -193,7 +193,7 @@ export default function Desk() {
                     <Link to={`/almanac?chart=${c.id}`} className="inline-flex min-h-[44px] min-w-[44px] items-center border px-4">Open Almanac</Link>
                     <Link
                       to={`/teacher?student=${c.id}`}
-                      className="font-gloss inline-flex min-h-[44px] items-center border px-4 text-[14px] text-[var(--tx)] transition-colors duration-200 hover:bg-[rgba(var(--ac2r),.16)]"
+                      className="font-gloss inline-flex min-h-[44px] items-center border px-4 text-[14px] text-(--tx) transition-colors duration-200 hover:bg-[rgba(var(--ac2r),.16)]"
                       style={{ borderColor: "rgba(var(--txr),.3)" }}
                     >
                       {t("Read as a teacher", "師席")}
@@ -256,7 +256,7 @@ function ShareWithTeacher({ chartId, label, offers }: { chartId: number; label: 
   const t = useT();
   const err = useErr();
   const f = zh ? "font-han" : "font-gloss";
-  const btn = f + " min-h-[44px] border px-4 text-[14px] text-[var(--tx)] transition-colors duration-200 hover:bg-[rgba(var(--ac2r),.16)] disabled:opacity-50";
+  const btn = f + " min-h-[44px] border px-4 text-[14px] text-(--tx) transition-colors duration-200 hover:bg-[rgba(var(--ac2r),.16)] disabled:opacity-50";
   const panel = `share-${chartId}`;
 
   return (
@@ -279,21 +279,21 @@ function ShareWithTeacher({ chartId, label, offers }: { chartId: number; label: 
                 return (
                   <li key={o.id} className="border px-4 py-4" style={edge}>
                     {o.taken ? (
-                      <p className={f + " text-[14.5px] text-[var(--tx)]"}>{t("A teacher holds this chart.", "已有老師受此盤。")}</p>
+                      <p className={f + " text-[14.5px] text-(--tx)"}>{t("A teacher holds this chart.", "已有老師受此盤。")}</p>
                     ) : spent ? (
-                      <p className={f + " text-[14.5px] text-[var(--tx)]"}>{t("This code was not taken up within seven days and no longer opens anything.", "此符七日內無人受之，已不能開啟任何盤。")}</p>
+                      <p className={f + " text-[14.5px] text-(--tx)"}>{t("This code was not taken up within seven days and no longer opens anything.", "此符七日內無人受之，已不能開啟任何盤。")}</p>
                     ) : (
-                      <p className={f + " text-[14.5px] text-[var(--tx)]"}>
+                      <p className={f + " text-[14.5px] text-(--tx)"}>
                         <span className="select-all font-mono text-[18px] tracking-[0.14em]" data-share-code>{showCode(o.code ?? "")}</span>
                         <span className="ml-3 text-[13px]" style={{ color: quiet }}>{zh ? `有效至 ${day(o.expiresAt)}` : `good until ${day(o.expiresAt)}`}</span>
                       </p>
                     )}
                     <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
                       {spent ? null : (
-                        <label className={f + " inline-flex min-h-[44px] cursor-pointer items-center gap-3 text-[14px] text-[var(--tx)]"}>
+                        <label className={f + " inline-flex min-h-[44px] cursor-pointer items-center gap-3 text-[14px] text-(--tx)"}>
                           <input
                             type="checkbox"
-                            className="h-5 w-5 accent-[var(--gilt)]"
+                            className="h-5 w-5 accent-(--gilt)"
                             checked={o.withProgress}
                             disabled={setProgress.isPending}
                             onChange={(e) => setProgress.mutate({ id: o.id, on: e.target.checked })}

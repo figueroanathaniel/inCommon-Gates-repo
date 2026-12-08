@@ -74,17 +74,17 @@ export default function LessonPage() {
             <Seal char={meta.hanzi.charAt(0)} size={40} dark />
           </div>
           {zh ? (
-            <h1 className="font-han mt-8 text-[44px] font-black leading-tight tracking-[0.1em] text-[var(--tx)] min-[820px]:text-[56px]">
+            <h1 className="font-han mt-8 text-[44px] font-black leading-tight tracking-widest text-(--tx) min-[820px]:text-[56px]">
               {meta.hanzi}
             </h1>
           ) : (
-            <h1 className="font-gloss mt-8 text-[38px] font-semibold leading-tight tracking-[0.04em] text-[var(--tx)] min-[820px]:text-[48px]">
+            <h1 className="font-gloss mt-8 text-[38px] font-semibold leading-tight tracking-[0.04em] text-(--tx) min-[820px]:text-[48px]">
               {meta.english}
             </h1>
           )}
           <p className={(zh ? "font-han" : "font-gloss") + " mt-3 text-[16px] italic"} style={{ color: "rgba(var(--txr),.65)" }}>{zh ? meta.titleZh : meta.title}</p>
           <blockquote className="mt-10 border-l-2 pl-6" style={{ borderColor: "var(--gilt)" }}>
-            <p className={(zh ? "font-han text-[19px]" : "font-gloss text-[18px] italic") + " font-semibold leading-relaxed text-[var(--tx)]"}>{zh ? body.epigraphZh : body.epigraphEn}</p>
+            <p className={(zh ? "font-han text-[19px]" : "font-gloss text-[18px] italic") + " font-semibold leading-relaxed text-(--tx)"}>{zh ? body.epigraphZh : body.epigraphEn}</p>
             <cite className={(zh ? "font-han" : "font-gloss") + " mt-3 block text-[13.5px] not-italic leading-relaxed"} style={{ color: "rgba(var(--txr),.66)" }}>
               {zh ? body.sourceZh : body.sourceEn}
             </cite>
@@ -110,7 +110,7 @@ export default function LessonPage() {
             <MirrorReading pillars={inscribed} label={zh ? stone.data!.labelZh : stone.data!.label} />
           ) : (
             <div className="mx-auto mt-14 max-w-2xl border px-8 py-12 text-center" style={{ borderColor: "rgba(var(--txr),.25)", background: "rgba(var(--sfr),.84)" }}>
-              <p className={(zh ? "font-han" : "font-gloss") + " text-[26px] font-bold text-[var(--tx)]"}>{t("The Destiny Chart is not yet laid out", "命盤未排")}</p>
+              <p className={(zh ? "font-han" : "font-gloss") + " text-[26px] font-bold text-(--tx)"}>{t("The Destiny Chart is not yet laid out", "命盤未排")}</p>
               <p className="font-gloss mt-4 text-[15.5px] leading-relaxed" style={{ color: "rgba(var(--txr),.7)" }}>
                 {t(
                   "Once the chart is laid out, this scroll reads it whole, aloud, in the order of the scrolls you have unrolled.",
@@ -122,8 +122,8 @@ export default function LessonPage() {
         ) : (
           <div className="mx-auto mt-14 max-w-2xl border-t pt-10" style={{ borderColor: "rgba(var(--ac2r),.45)" }}>
             <div className="flex items-baseline gap-4">
-              {zh ? <span className="font-han text-[22px] font-bold text-[var(--tx)]">鑑</span> : null}
-              <h2 className={zh ? "font-han text-[16px] tracking-[0.2em] text-[var(--gilt)]" : "font-gloss text-[13px] uppercase tracking-[0.22em] text-[var(--gilt)]"}>{t("The turn of the Destiny Chart", "命盤之輪")}</h2>
+              {zh ? <span className="font-han text-[22px] font-bold text-(--tx)">鑑</span> : null}
+              <h2 className={zh ? "font-han text-[16px] tracking-[0.2em] text-(--gilt)" : "font-gloss text-[13px] uppercase tracking-[0.22em] text-(--gilt)"}>{t("The turn of the Destiny Chart", "命盤之輪")}</h2>
             </div>
             <p className={(zh ? "font-han" : "font-gloss") + " mt-5 text-[16px] leading-[1.85] text-[rgba(var(--txr),.85)]"}>{zh ? body.stoneTurnZh : body.stoneTurn}</p>
             {showStoneChart ? (
@@ -164,13 +164,13 @@ export default function LessonPage() {
             {prev ? (
               <Link to={`/scroll/${prev.id}`} className="flex min-h-[44px] flex-1 flex-col border px-4 py-3 transition-colors duration-200 hover:border-gilt" style={{ borderColor: "rgba(var(--txr),.25)" }}>
                 <span className={(zh ? "font-han" : "font-gloss uppercase") + " text-[11px] tracking-[0.2em]"} style={{ color: "rgba(var(--txr),.66)" }}>{t("The scroll before", "前卷")}</span>
-                <span className={(zh ? "font-han" : "font-gloss") + " mt-1 text-[18px] font-semibold text-[var(--tx)]"}>{zh ? prev.hanzi : prev.english}</span>
+                <span className={(zh ? "font-han" : "font-gloss") + " mt-1 text-[18px] font-semibold text-(--tx)"}>{zh ? prev.hanzi : prev.english}</span>
               </Link>
             ) : <span className="flex-1" />}
             {next ? (
               <Link to={`/scroll/${next.id}`} className="flex min-h-[44px] flex-1 flex-col items-end border px-4 py-3 text-right transition-colors duration-200 hover:border-gilt" style={{ borderColor: "rgba(var(--txr),.25)" }}>
                 <span className={(zh ? "font-han" : "font-gloss uppercase") + " text-[11px] tracking-[0.2em]"} style={{ color: "rgba(var(--txr),.66)" }}>{t("The scroll after", "後卷")}</span>
-                <span className={(zh ? "font-han" : "font-gloss") + " mt-1 text-[18px] font-semibold text-[var(--tx)]"}>{zh ? next.hanzi : next.english}</span>
+                <span className={(zh ? "font-han" : "font-gloss") + " mt-1 text-[18px] font-semibold text-(--tx)"}>{zh ? next.hanzi : next.english}</span>
               </Link>
             ) : <span className="flex-1" />}
           </nav>

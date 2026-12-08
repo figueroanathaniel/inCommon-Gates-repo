@@ -21,9 +21,9 @@ export default function Hall() {
           <Seal char="廳" size={44} />
           <div>
             {zh ? (
-              <h1 className="font-han text-[34px] font-bold tracking-[0.15em] text-[var(--tx)]">講堂</h1>
+              <h1 className="font-han text-[34px] font-bold tracking-[0.15em] text-(--tx)">講堂</h1>
             ) : (
-              <h1 className="font-gloss text-[30px] font-semibold tracking-[0.06em] text-[var(--tx)]">The Hall of Scrolls</h1>
+              <h1 className="font-gloss text-[30px] font-semibold tracking-[0.06em] text-(--tx)">The Hall of Scrolls</h1>
             )}
           </div>
         </div>
@@ -55,12 +55,12 @@ export default function Hall() {
                   {zh ? numZh(i + 1) : String(i + 1).padStart(2, "0")}
                 </span>
                 {zh ? (
-                  <span className="font-han w-20 shrink-0 text-[30px] font-bold leading-none text-[var(--tx)] transition-colors duration-200 group-hover:text-gilt min-[820px]:text-[38px]">
+                  <span className="font-han w-20 shrink-0 text-[30px] font-bold leading-none text-(--tx) transition-colors duration-200 group-hover:text-gilt min-[820px]:text-[38px]">
                     {l.hanzi}
                   </span>
                 ) : null}
                 <span className="flex min-w-0 flex-1 flex-col">
-                  {zh ? null : <span className="font-gloss text-[17px] font-semibold tracking-[0.04em] text-[var(--tx)] transition-colors duration-200 group-hover:text-gilt">{l.english}</span>}
+                  {zh ? null : <span className="font-gloss text-[17px] font-semibold tracking-[0.04em] text-(--tx) transition-colors duration-200 group-hover:text-gilt">{l.english}</span>}
                   <span className={(zh ? "font-han" : "font-gloss italic") + " mt-1 text-[15px] leading-snug text-[rgba(var(--txr),.65)]"}>
                     {zh ? l.titleZh : l.title}
                   </span>

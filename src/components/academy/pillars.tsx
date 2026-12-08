@@ -287,7 +287,7 @@ export function PillarChart({
           role="region"
           aria-label={selected.hanzi}
         >
-          <p className="text-[13px] tracking-[0.25em] text-[var(--gilt)]">{selected.hanzi}</p>
+          <p className="text-[13px] tracking-[0.25em] text-(--gilt)">{selected.hanzi}</p>
           <p className="mt-2 text-[15px]" style={{ color: subColor }}>其所主：{selected.domainZh}。</p>
           {selectedImage && <p className="mt-2">納音 · {selectedImage[1]}</p>}
           <p className="mt-3">
@@ -313,7 +313,7 @@ export function PillarChart({
           role="region"
           aria-label={`Reading of the ${selected.english}`}
         >
-          <p className="font-gloss text-[12px] uppercase tracking-[0.22em] text-[var(--gilt)]">{selected.english}</p>
+          <p className="font-gloss text-[12px] uppercase tracking-[0.22em] text-(--gilt)">{selected.english}</p>
           {selectedImage && <p className="font-gloss mt-2">Na Yin image · {selectedImage[0]}</p>}
           <p className="font-gloss mt-4 text-[15px] leading-relaxed" style={{ color: inkColor }}>
             <span className="font-semibold"><SignWord en={selected.stem.english} han={selected.stem.hanzi} /></span> stands above: {selected.stem.quality}. Beneath it,{" "}

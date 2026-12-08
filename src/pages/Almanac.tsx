@@ -112,7 +112,7 @@ function Probe({
   );
 }
 function Room({ rows, account }: { rows: ChartView[]; account: string }) {
-  const zone = useMemo(deviceZone, []);
+  const zone = useMemo(() => deviceZone(), []);
   const { mode } = useChartPrefs();
   const [params, setParams] = useSearchParams();
   const visitKey = "incommon.bazi.almanac.visit.v1." + account;

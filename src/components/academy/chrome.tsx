@@ -202,13 +202,13 @@ export function Shell({ children, paper = false, plaque = true, house = "bazi" }
   useLangAttr();
   useEffect(runArrival, []);
   return (
-    <div data-house={house} className="min-h-[100dvh] [overflow-wrap:anywhere]" style={{ background: "transparent", color: "var(--tx)" }}>
+    <div data-house={house} className="min-h-dvh wrap-anywhere" style={{ background: "transparent", color: "var(--tx)" }}>
       <Lintel paper={paper} house={house} />
 
       {/* 牌匾 The name plaque, hanging at the right edge above 820px */}
       {plaque && <div
         aria-hidden
-        className="fixed right-0 top-1/3 z-30 hidden min-[820px]:flex vertical-rl items-center border px-2 py-6"
+        className="fixed right-0 top-1/3 z-30 hidden min-[820px]:flex vertical-rl items-center border pl-2 pr-2 pt-6 pb-6"
         style={{
           writingMode: "vertical-rl",
           background: "rgba(var(--sfr),.84)",
