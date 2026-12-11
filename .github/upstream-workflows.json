@@ -1,8 +1,8 @@
 {
   "repository": "figueroanathaniel/inCommon-repo",
-  "revision": "ea454d094b85624c9630804e7611f43a65646667",
+  "revision": "4fed7a6c748ee8b5feb119461842ff79bb7f1293",
   "files": {
-    ".github/dependabot.yml": "9fea0edf8e3cf13e055ac9edc7ed529416921370",
+    ".github/dependabot.yml": "4cf717f4fc389eaa47b9e8b368473769ddf4a222",
     ".github/workflows/auto-build-bundle.yml": "b03d44b7f3b9267ccfd24642d9930cdf562e469e",
     ".github/workflows/calculator-accuracy.yml": "1124e8929d1770cfc98d973b85a087aff12c2dcf",
     ".github/workflows/calculator-regressions.yml": "acffa698155945536c9bf10d497b412ae34a41e4",
