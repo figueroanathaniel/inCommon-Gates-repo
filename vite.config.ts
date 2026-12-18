@@ -32,7 +32,13 @@ export default defineConfig({
         // messages hold em dashes) gets its own vendor- chunk, so inCommon's
         // bundle can hold every chunk of ours to the no-dash rule and pass
         // these by name.
-        manualChunks: (id: string) => (id.includes("/node_modules/@supabase/") ? "vendor-supabase" : undefined),
+        manualChunks: (id: string) => {
+          if (id.includes("/node_modules/@supabase/")) return "vendor-supabase";
+          // iztro's unused Markdown formatter and i18next's diagnostics are
+          // third-party strings, not Academy reading copy.
+          if (id.includes("/node_modules/iztro/") || id.includes("/node_modules/i18next/")) return "vendor-ziwei";
+          return undefined;
+        },
       },
     },
   },
