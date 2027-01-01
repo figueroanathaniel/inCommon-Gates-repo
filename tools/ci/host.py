@@ -73,7 +73,12 @@ def main():
         check_mount(files, root)
         prefix = root + "bazi/"
         vendor_trees[prefix] = {name[len(prefix):]: blob for name, blob in files.items() if name.startswith(prefix)}
-    (output / "vendor-trees.json").write_text(json.dumps(vendor_trees))
+    host_mark = contents(files, "heliosphere/assets/mark.svg")
+    vendor_receipt = {
+        "trees": vendor_trees,
+        "host_mark": base64.b64encode(host_mark).decode("ascii"),
+    }
+    (output / "vendor-trees.json").write_text(json.dumps(vendor_receipt))
     receipt_path = "server/migrations/academy-sources.json"
     receipts = json.loads(contents(files, receipt_path)) if receipt_path in files else {}
     missing = []
